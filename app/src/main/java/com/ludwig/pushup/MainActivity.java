@@ -1,14 +1,119 @@
 package com.ludwig.pushup;
 
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+
 public class MainActivity extends Activity {
     private WebView web;
+    private static final int REQ_PICK = 1;
+    private static final String NAME = "PumpItUp-backup.json";
+
+    private class Bridge {
+        @JavascriptInterface
+        public void save(final String json, final boolean force) {
+            final int res = write(json, force);
+            runOnUiThread(new Runnable() {
+                public void run() { web.evaluateJavascript("window.__backupDone&&window.__backupDone(" + res + ")", null); }
+            });
+        }
+
+        @JavascriptInterface
+        public void pick() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, REQ_PICK);
+                }
+            });
+        }
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        in.close();
+        return bo.toString("UTF-8");
+    }
+
+    private static long totalOf(String json) {
+        try { return new JSONObject(json).optLong("total", 0); } catch (Exception e) { return 0; }
+    }
+
+    /** 1 = saved, 2 = skipped (existing backup has more push-ups), 0 = failed */
+    private int write(String json, boolean force) {
+        try {
+            byte[] data = json.getBytes("UTF-8");
+            long newTotal = totalOf(json);
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver r = getContentResolver();
+                Uri col = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                Uri target = null;
+                Cursor c = r.query(col, new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{NAME}, null);
+                if (c != null) {
+                    try { if (c.moveToFirst()) target = ContentUris.withAppendedId(col, c.getLong(0)); }
+                    finally { c.close(); }
+                }
+                if (target != null) {
+                    try {
+                        if (!force) {
+                            InputStream in = r.openInputStream(target);
+                            if (in != null && totalOf(readAll(in)) > newTotal) return 2;
+                        }
+                        OutputStream o = r.openOutputStream(target, "wt");
+                        o.write(data); o.close();
+                        return 1;
+                    } catch (Exception e) { target = null; }
+                }
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, NAME);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                target = r.insert(col, v);
+                if (target == null) return 0;
+                OutputStream o = r.openOutputStream(target, "wt");
+                o.write(data); o.close();
+                return 1;
+            } else {
+                File d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                d.mkdirs();
+                File f = new File(d, NAME);
+                if (!force && f.exists() && totalOf(readAll(new FileInputStream(f))) > newTotal) return 2;
+                FileOutputStream o = new FileOutputStream(f);
+                o.write(data); o.close();
+                return 1;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -20,8 +125,22 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_PICK && res == RESULT_OK && data != null && data.getData() != null) {
+            try {
+                String text = readAll(getContentResolver().openInputStream(data.getData()));
+                web.evaluateJavascript("window.__restore&&window.__restore(" + JSONObject.quote(text) + ")", null);
+            } catch (Exception e) {
+                web.evaluateJavascript("window.__restore&&window.__restore('')", null);
+            }
+        }
     }
 
     @Override public void onBackPressed() { finish(); }
