@@ -109,6 +109,26 @@ public class MainActivity extends Activity {
         try { return new JSONObject(json).optLong("total", 0); } catch (Exception e) { return 0; }
     }
 
+    private static boolean canWrite(ContentResolver r, Uri u) {
+        try {
+            android.os.ParcelFileDescriptor fd = r.openFileDescriptor(u, "rw");
+            if (fd == null) return false;
+            fd.close();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** Remove extra backup copies this app made, but only ones that hold no more push-ups than the backup just saved. */
+    private static void cleanUp(ContentResolver r, java.util.List<Uri> extras, long keptTotal) {
+        for (Uri u : extras) {
+            try {
+                InputStream in = r.openInputStream(u);
+                if (in == null) continue;
+                if (totalOf(readAll(in)) <= keptTotal) r.delete(u, null, null);
+            } catch (Exception ignored) { }
+        }
+    }
+
     /** 1 = saved, 2 = skipped (existing backup has more push-ups), 0 = failed */
     private int write(String json, boolean force) {
         try {
@@ -118,11 +138,19 @@ public class MainActivity extends Activity {
                 ContentResolver r = getContentResolver();
                 Uri col = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
                 Uri target = null;
+                java.util.ArrayList<Uri> extras = new java.util.ArrayList<>();
+                // Match "PumpItUp-backup.json" and the copies Android names "PumpItUp-backup (1).json" etc.
+                // Newest first, so we keep writing to the same file instead of making a new one every set.
                 Cursor c = r.query(col, new String[]{MediaStore.MediaColumns._ID},
-                        MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{NAME}, null);
+                        MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?", new String[]{"PumpItUp-backup%.json"},
+                        MediaStore.MediaColumns.DATE_MODIFIED + " DESC");
                 if (c != null) {
-                    try { if (c.moveToFirst()) target = ContentUris.withAppendedId(col, c.getLong(0)); }
-                    finally { c.close(); }
+                    try {
+                        while (c.moveToNext()) {
+                            Uri u = ContentUris.withAppendedId(col, c.getLong(0));
+                            if (target == null && canWrite(r, u)) target = u; else extras.add(u);
+                        }
+                    } finally { c.close(); }
                 }
                 if (target != null) {
                     try {
@@ -132,6 +160,7 @@ public class MainActivity extends Activity {
                         }
                         OutputStream o = r.openOutputStream(target, "wt");
                         o.write(data); o.close();
+                        cleanUp(r, extras, newTotal);
                         return 1;
                     } catch (Exception e) { target = null; }
                 }
@@ -143,6 +172,7 @@ public class MainActivity extends Activity {
                 if (target == null) return 0;
                 OutputStream o = r.openOutputStream(target, "wt");
                 o.write(data); o.close();
+                cleanUp(r, extras, newTotal);
                 return 1;
             } else {
                 File d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
