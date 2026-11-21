@@ -15,11 +15,11 @@ h1{font-size:15px;letter-spacing:.28em;margin:0;font-weight:700;color:var(--dim)
 h1 b{color:var(--acc)}
 .badge{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
 .stage{position:relative;aspect-ratio:1;flex:none;width:min(100%,420px,max(210px,calc(100dvh - 400px)));margin:8px auto 4px;display:grid;place-items:center}
-.glow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle closest-side,var(--c,var(--acc)) 0%,transparent 100%);opacity:.2;pointer-events:none;animation:breathe 3s ease-in-out infinite}
+.glow{position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle closest-side,var(--c,var(--acc)) 0%,transparent 100%);opacity:.2;pointer-events:none;animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.36}}
-svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .track{fill:none;stroke:#141418;stroke-width:10}
-.prog{fill:none;stroke:var(--c,var(--acc));stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--c,var(--acc)))}
+.prog{fill:none;stroke:var(--c,var(--acc));stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--c,var(--acc)))}
 .center{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .phase{font-size:13px;letter-spacing:.3em;color:var(--c,var(--acc));font-weight:700;text-transform:uppercase}
 .big{font-size:92px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;transition:transform .15s}
@@ -99,7 +99,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 
   <div class="stage" id="stage">
     <div class="glow"></div>
-    <svg class="ring" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="92"/><circle class="prog" id="prog" cx="100" cy="100" r="92" stroke-dasharray="578" stroke-dashoffset="578"/></svg>
+    <svg class="ring" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="85"/><circle class="prog" id="prog" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"/></svg>
     <div class="center">
       <div class="phase" id="phase">READY</div>
       <div class="big" id="big">5</div>
@@ -157,7 +157,7 @@ try{var sv=JSON.parse(localStorage.getItem('pu')||'{}');for(var k in S)if(typeof
 var $=function(i){return document.getElementById(i)};
 var reps=function(){return 3+S.level*2};
 var st={wt:0,setT:0,ph:'idle',set:1,rep:0,t:0,paused:false,last:0,raf:0,done:[]};
-var C=578;
+var C=534;
 
 var ac=null;
 function beep(f,d,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.value=v||.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
