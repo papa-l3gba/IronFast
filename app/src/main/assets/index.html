@@ -70,6 +70,14 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .d.sel{box-shadow:0 0 0 2px #fff inset}
 .detail{text-align:center;font-size:14px;color:var(--dim);min-height:20px;margin-top:10px}
 .detail b{color:var(--txt)}
+.ed{display:flex;gap:10px;margin:10px 0 0}
+.ed label{flex:1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;gap:6px}
+.ed input{background:#0f0f13;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:20px;padding:10px;text-align:center;width:100%;box-sizing:border-box}
+.eb{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.mini{background:#15151b;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700}
+.mini:active{transform:scale(.95)}
+.mini.pri{background:var(--acc);color:#000;border-color:var(--acc)}
+.mini.del{color:#ff6b7a}
 .leg{display:flex;gap:6px;justify-content:center;align-items:center;font-size:11px;color:var(--dim);margin-top:8px}
 .leg i{width:14px;height:14px;border-radius:5px;display:inline-block}
 </style>
@@ -94,8 +102,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
   <div class="grid">
     <div class="card"><label>Level</label><div class="row"><button class="step" data-k="level" data-d="-1">−</button><div class="val" id="v-level">1</div><button class="step" data-k="level" data-d="1">+</button></div><div class="hint" id="h-level"></div></div>
     <div class="card"><label>Sets</label><div class="row"><button class="step" data-k="sets" data-d="-1">−</button><div class="val" id="v-sets">4</div><button class="step" data-k="sets" data-d="1">+</button></div><div class="hint">per workout</div></div>
-    <div class="card"><label>Push timer</label><div class="row"><button class="step" data-k="tempo" data-d="-1">−</button><div class="val"><span id="v-tempo">3</span><small>s</small></div><button class="step" data-k="tempo" data-d="1">+</button></div><div class="hint">seconds per push</div></div>
-    <div class="card"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
+        <div class="card" style="grid-column:1/-1"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
   </div>
 
   <div class="btns">
@@ -126,8 +133,8 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 </div></div>
 <script>
 (function(){
-var LIM={level:[1,30,1],sets:[1,10,1],tempo:[1,10,1],rest:[10,180,5]};
-var S={level:1,sets:4,tempo:3,rest:45};
+var LIM={level:[1,30,1],sets:[1,10,1],rest:[10,180,5]};
+var S={level:1,sets:4,rest:45};
 try{var sv=JSON.parse(localStorage.getItem('pu')||'{}');for(var k in S)if(typeof sv[k]==='number')S[k]=sv[k];}catch(e){}
 var $=function(i){return document.getElementById(i)};
 var reps=function(){return 3+S.level*2};
@@ -143,7 +150,7 @@ function setProg(f){$('prog').style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,
 function pop(){var b=$('big');b.classList.add('pop');setTimeout(function(){b.classList.remove('pop')},120)}
 
 function renderSettings(){
-  $('v-level').textContent=S.level;$('v-sets').textContent=S.sets;$('v-tempo').textContent=S.tempo;$('v-rest').textContent=S.rest;
+  $('v-level').textContent=S.level;$('v-sets').textContent=S.sets;$('v-rest').textContent=S.rest;
   $('h-level').textContent=reps()+' reps / set';
   $('badge').textContent='Level '+S.level+' · '+S.sets+' × '+reps();
   try{localStorage.setItem('pu',JSON.stringify(S))}catch(e){}
@@ -193,7 +200,7 @@ function tick(now){
     }else if(st.ph==='rest'){
       var R=S.rest;setProg(1-st.t/R);var l=Math.max(0,Math.ceil(R-st.t));
       if(String(l)!==$('big').textContent){$('big').textContent=l;if(l<=3&&l>0)beep(600,.1)}
-      if(st.t>=R){startGetReady()}
+      if(st.t>=R){startWork()}
     }
   }
   st.raf=requestAnimationFrame(tick);
@@ -214,7 +221,7 @@ $('main').addEventListener('click',function(){
     if(st.set>=S.sets){finish();return}
     st.set++;startRest();
   }
-  else if(st.ph==='rest'){startGetReady()}
+  else if(st.ph==='rest'){startWork()}
   ui();
 });
 $('pause').addEventListener('click',function(){st.paused=!st.paused;ui()});
@@ -242,11 +249,23 @@ function renderStats(){
   for(var n=1;n<=dim;n++){(function(n){
     var k=mp+'-'+pad(n),r=(LOG[k]&&LOG[k].r)||0,c=document.createElement('div');
     c.className='d l'+lvl(r)+(k===tk?' today':'')+(k===selK?' sel':'');c.textContent=n;
-    c.addEventListener('click',function(){selK=k;renderStats()});g.appendChild(c)})(n)}
-  var s=LOG[selK],dt=new Date(selK+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
-  $('detail').innerHTML=s&&s.r?'<b>'+dt+'</b><br>'+s.r+' push-ups · '+s.s+' sets':'<b>'+dt+'</b><br>no push-ups';
+    c.addEventListener('click',function(){selK=k;editing=false;delArm=false;renderStats()});g.appendChild(c)})(n)}
+  renderDetail();
 }
-$('histBtn').addEventListener('click',function(){vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
+var editing=false,delArm=false;
+function renderDetail(){
+  var s=LOG[selK],has=!!(s&&s.r),dt=new Date(selK+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}),d=$('detail');
+  if(editing){
+    d.innerHTML='<b>'+dt+'</b><div class="ed"><label>Push-ups<input id="e-r" type="number" inputmode="numeric" min="0" value="'+((s&&s.r)||0)+'"></label><label>Sets<input id="e-s" type="number" inputmode="numeric" min="0" value="'+((s&&s.s)||0)+'"></label></div><div class="eb"><button class="mini pri" id="e-save">Save</button><button class="mini" id="e-cancel">Cancel</button></div>';
+    $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)delete LOG[selK];else LOG[selK]={r:r,s:n||1};saveLog();editing=false;renderStats()};
+    $('e-cancel').onclick=function(){editing=false;renderDetail()};
+  }else{
+    d.innerHTML='<b>'+dt+'</b><br>'+(has?s.r+' push-ups · '+s.s+' sets':'no push-ups')+'<div class="eb"><button class="mini" id="e-edit">'+(has?'Edit':'Add')+'</button>'+(has?'<button class="mini del" id="e-del">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</div>';
+    $('e-edit').onclick=function(){editing=true;delArm=false;renderDetail()};
+    if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}delete LOG[selK];delArm=false;saveLog();renderStats()};
+  }
+}
+$('histBtn').addEventListener('click',function(){editing=false;delArm=false;vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
 $('closeStats').addEventListener('click',function(){$('stats').classList.remove('show')});
 $('pm').addEventListener('click',function(){vm.setMonth(vm.getMonth()-1);renderStats()});
 $('nm').addEventListener('click',function(){vm.setMonth(vm.getMonth()+1);renderStats()});
