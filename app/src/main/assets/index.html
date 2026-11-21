@@ -70,6 +70,11 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .d.sel{box-shadow:0 0 0 2px #fff inset}
 .detail{text-align:center;font-size:14px;color:var(--dim);min-height:20px;margin-top:10px}
 .detail b{color:var(--txt)}
+.timers{display:flex;justify-content:center;gap:34px;min-height:44px}
+.timers div{text-align:center}
+.timers b{display:block;font-size:24px;font-variant-numeric:tabular-nums;color:var(--txt)}
+.timers span{font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+#stage{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ed{display:flex;gap:10px;margin:10px 0 0}
 .ed label{flex:1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;gap:6px}
 .ed input{background:#0f0f13;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:20px;padding:10px;text-align:center;width:100%;box-sizing:border-box}
@@ -97,6 +102,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     </div>
   </div>
 
+  <div class="timers" id="timers" style="visibility:hidden"><div><b id="tm-set">0:00</b><span id="tm-lbl">Set</span></div><div><b id="tm-all">0:00</b><span>Workout</span></div></div>
   <div class="dots" id="dots"></div>
 
   <div class="grid">
@@ -142,7 +148,7 @@ var S={level:1,sets:4,rest:45};
 try{var sv=JSON.parse(localStorage.getItem('pu')||'{}');for(var k in S)if(typeof sv[k]==='number')S[k]=sv[k];}catch(e){}
 var $=function(i){return document.getElementById(i)};
 var reps=function(){return 3+S.level*2};
-var st={ph:'idle',set:1,rep:0,t:0,paused:false,last:0,raf:0,done:[]};
+var st={wt:0,setT:0,ph:'idle',set:1,rep:0,t:0,paused:false,last:0,raf:0,done:[]};
 var C=578;
 
 var ac=null;
@@ -151,6 +157,14 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 function color(c){$('stage').style.setProperty('--c',c);$('man').style.setProperty('--c',c)}
 function setProg(f){$('prog').style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,f)))}
+function fmt(x){x=Math.max(0,Math.round(x));var m=Math.floor(x/60),r=x%60;return m+':'+(r<10?'0':'')+r}
+function updTimers(){
+  var run=st.ph!=='idle';$('timers').style.visibility=run?'visible':'hidden';if(!run)return;
+  var a=fmt(st.setT),b=fmt(st.wt),l=st.ph==='work'?'Set '+st.set:st.ph==='done'?'Last set':'Last set';
+  if($('tm-set').textContent!==a)$('tm-set').textContent=a;
+  if($('tm-all').textContent!==b)$('tm-all').textContent=b;
+  if($('tm-lbl').textContent!==l)$('tm-lbl').textContent=l;
+}
 function pop(){var b=$('big');b.classList.add('pop');setTimeout(function(){b.classList.remove('pop')},120)}
 
 function renderSettings(){
@@ -180,7 +194,7 @@ function startGetReady(){
   begin('ready',3);color('#31e6ff');$('phase').textContent='GET IN POSITION';$('sub').textContent='starting in';$('big').textContent=3;
 }
 function startWork(){
-  st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;$('sub').textContent='reps · tap SET DONE when finished';$('big').textContent=reps();beep(880,.25);vib(40);renderDots();ui();
+  st.setT=0;st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;$('sub').textContent='reps · tap SET DONE when finished';$('big').textContent=reps();beep(880,.25);vib(40);renderDots();ui();
 }
 function startRest(){
   begin('rest',S.rest);color('#ff4fd8');$('phase').textContent='REST';$('sub').textContent='next: set '+(st.set)+' · '+reps()+' reps';$('big').textContent=S.rest;$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);
@@ -188,13 +202,13 @@ function startRest(){
 function finish(){
   st.ph='done';color('#3b9bff');$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+' sets × '+reps()+' reps = '+(S.sets*reps())+' push-ups';setProg(1);
   beep(660,.2);setTimeout(function(){beep(880,.2)},180);setTimeout(function(){beep(1100,.4)},360);vib([100,60,100,60,200]);
-  cancelAnimationFrame(st.raf);ui();renderDots();
+  cancelAnimationFrame(st.raf);ui();renderDots();updTimers();
 }
 
 function tick(now){
   var dt=Math.min(.1,(now-st.last)/1000);st.last=now;
   if(!st.paused){
-    st.t+=dt;
+    st.t+=dt;st.wt+=dt;if(st.ph==='work')st.setT+=dt;updTimers();
     if(st.ph==='ready'){
       var left=Math.ceil(st.dur-st.t);setProg(st.t/st.dur);
       if(String(left)!==$('big').textContent&&left>0){$('big').textContent=left;pop();beep(600,.12)}
@@ -218,18 +232,19 @@ function ui(){
 }
 $('main').addEventListener('click',function(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  if(st.ph==='idle'||st.ph==='done'){st.set=1;st.paused=false;startGetReady();st.last=performance.now();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
+  if(st.ph==='idle'||st.ph==='done'){st.set=1;st.wt=0;st.setT=0;st.paused=false;startGetReady();st.last=performance.now();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
   else if(st.ph==='ready'){startWork()}
   else if(st.ph==='work'){
-    st.paused=false;logSet(reps());
+    st.paused=false;logSet(reps(),st.setT);updTimers();
     if(st.set>=S.sets){finish();return}
     st.set++;startRest();
   }
   else if(st.ph==='rest'){startWork()}
   ui();
 });
+$('stage').addEventListener('click',function(){$('main').click()});
 $('pause').addEventListener('click',function(){st.paused=!st.paused;ui()});
-$('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph='idle';st.set=1;st.paused=false;ui();renderSettings()});
+$('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph='idle';st.set=1;st.wt=0;st.setT=0;st.paused=false;ui();renderSettings();updTimers()});
 
 var LOG={};try{LOG=JSON.parse(localStorage.getItem('pulog')||'{}')}catch(e){}
 function pad(n){return n<10?'0'+n:''+n}
@@ -239,8 +254,8 @@ function exportFile(){try{Android.export(JSON.stringify({app:'pumpitup',v:1,save
 function backup(force){try{if(window.Android)Android.save(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}),!!force)}catch(e){}}
 function saveLog(force){try{localStorage.setItem('pulog',JSON.stringify(LOG))}catch(e){}backup(force===true)}
 window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===3?'Saved where you chose · '+t:r===4?'Cancelled':r===2?'Existing backup has more push-ups — tap Restore first':'Backup failed'};
-window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
-function logSet(n){var k=dkey(new Date());var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;saveLog()}
+window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s,t:b.t||0};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
+function logSet(n,t){var k=dkey(new Date());var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);saveLog()}
 var vm=new Date();vm.setDate(1);var selK=dkey(new Date());
 function lvl(r){return r>=100?3:r>=50?2:r>0?1:0}
 function renderStats(){
@@ -266,10 +281,10 @@ function renderDetail(){
   var s=LOG[selK],has=!!(s&&s.r),dt=new Date(selK+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}),d=$('detail');
   if(editing){
     d.innerHTML='<b>'+dt+'</b><div class="ed"><label>Push-ups<input id="e-r" type="number" inputmode="numeric" min="0" value="'+((s&&s.r)||0)+'"></label><label>Sets<input id="e-s" type="number" inputmode="numeric" min="0" value="'+((s&&s.s)||0)+'"></label></div><div class="eb"><button class="mini pri" id="e-save">Save</button><button class="mini" id="e-cancel">Cancel</button></div>';
-    $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)delete LOG[selK];else LOG[selK]={r:r,s:n||1};saveLog(true);editing=false;renderStats()};
+    $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)delete LOG[selK];else LOG[selK]={r:r,s:n||1,t:(s&&s.t)||0};saveLog(true);editing=false;renderStats()};
     $('e-cancel').onclick=function(){editing=false;renderDetail()};
   }else{
-    d.innerHTML='<b>'+dt+'</b><br>'+(has?s.r+' push-ups · '+s.s+' sets':'no push-ups')+'<div class="eb"><button class="mini" id="e-edit">'+(has?'Edit':'Add')+'</button>'+(has?'<button class="mini del" id="e-del">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</div>';
+    d.innerHTML='<b>'+dt+'</b><br>'+(has?s.r+' push-ups · '+s.s+' sets'+(s.t?' · '+fmt(s.t)+' active':''):'no push-ups')+'<div class="eb"><button class="mini" id="e-edit">'+(has?'Edit':'Add')+'</button>'+(has?'<button class="mini del" id="e-del">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</div>';
     $('e-edit').onclick=function(){editing=true;delArm=false;renderDetail()};
     if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}delete LOG[selK];delArm=false;saveLog(true);renderStats()};
   }
