@@ -131,7 +131,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="leg">less <i style="background:#0f0f13"></i><i style="background:#0b2547"></i><i style="background:#1456a8"></i><i style="background:#3b9bff"></i> more</div>
   </div>
   <div class="cal" id="bk">
-    <div class="eb" style="margin-top:0"><button class="mini pri" id="bkNow">Back up now</button><button class="mini" id="bkRes">Restore</button></div>
+    <div class="eb" style="margin-top:0;flex-wrap:wrap"><button class="mini pri" id="bkNow">Back up now</button><button class="mini pri" id="bkDrive">Save to Drive</button><button class="mini" id="bkRes">Restore</button></div>
     <div class="detail" id="bkmsg">Auto-saves to Downloads/PumpItUp-backup.json</div>
   </div>
 </div></div>
@@ -175,12 +175,12 @@ document.querySelectorAll('.step').forEach(function(b){b.addEventListener('click
   if(st.ph==='work')$('big').textContent=Math.max(0,reps()-st.rep);
 })});
 
-function begin(ph,t){st.ph=ph;st.t=0;st.dur=t;renderDots()}
+function begin(ph,t){st.ph=ph;st.t=0;st.dur=t;renderDots();ui()}
 function startGetReady(){
   begin('ready',3);color('#31e6ff');$('phase').textContent='GET IN POSITION';$('sub').textContent='starting in';$('big').textContent=3;
 }
 function startWork(){
-  st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;$('sub').textContent='reps · tap SET DONE when finished';$('big').textContent=reps();beep(880,.25);vib(40);renderDots();
+  st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;$('sub').textContent='reps · tap SET DONE when finished';$('big').textContent=reps();beep(880,.25);vib(40);renderDots();ui();
 }
 function startRest(){
   begin('rest',S.rest);color('#ff4fd8');$('phase').textContent='REST';$('sub').textContent='next: set '+(st.set)+' · '+reps()+' reps';$('big').textContent=S.rest;$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);
@@ -235,9 +235,10 @@ var LOG={};try{LOG=JSON.parse(localStorage.getItem('pulog')||'{}')}catch(e){}
 function pad(n){return n<10?'0'+n:''+n}
 function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function totalReps(){var t=0;for(var k in LOG)t+=LOG[k].r||0;return t}
+function exportFile(){try{Android.export(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}))}catch(e){}}
 function backup(force){try{if(window.Android)Android.save(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}),!!force)}catch(e){}}
 function saveLog(force){try{localStorage.setItem('pulog',JSON.stringify(LOG))}catch(e){}backup(force===true)}
-window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===2?'Existing backup has more push-ups — tap Restore first':'Backup failed'};
+window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===3?'Saved where you chose · '+t:r===4?'Cancelled':r===2?'Existing backup has more push-ups — tap Restore first':'Backup failed'};
 window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
 function logSet(n){var k=dkey(new Date());var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;saveLog()}
 var vm=new Date();vm.setDate(1);var selK=dkey(new Date());
@@ -276,6 +277,7 @@ function renderDetail(){
 $('histBtn').addEventListener('click',function(){editing=false;delArm=false;vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
 if(!window.Android)$('bk').style.display='none';
 $('bkNow').addEventListener('click',function(){backup(true)});
+$('bkDrive').addEventListener('click',exportFile);
 $('bkRes').addEventListener('click',function(){try{Android.pick()}catch(e){}});
 $('closeStats').addEventListener('click',function(){$('stats').classList.remove('show')});
 $('pm').addEventListener('click',function(){vm.setMonth(vm.getMonth()-1);renderStats()});

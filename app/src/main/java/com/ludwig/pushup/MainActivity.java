@@ -29,6 +29,8 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private WebView web;
     private static final int REQ_PICK = 1;
+    private static final int REQ_SAVE = 2;
+    private String pending = "";
     private static final String NAME = "PumpItUp-backup.json";
 
     private class Bridge {
@@ -37,6 +39,20 @@ public class MainActivity extends Activity {
             final int res = write(json, force);
             runOnUiThread(new Runnable() {
                 public void run() { web.evaluateJavascript("window.__backupDone&&window.__backupDone(" + res + ")", null); }
+            });
+        }
+
+        @JavascriptInterface
+        public void export(final String json) {
+            pending = json;
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, NAME);
+                    startActivityForResult(i, REQ_SAVE);
+                }
             });
         }
 
@@ -133,6 +149,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SAVE) {
+            int ok = 0;
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt");
+                    o.write(pending.getBytes("UTF-8")); o.close();
+                    ok = 3;
+                } catch (Exception e) { ok = 0; }
+            } else { ok = 4; }
+            web.evaluateJavascript("window.__backupDone&&window.__backupDone(" + ok + ")", null);
+            return;
+        }
         if (req == REQ_PICK && res == RESULT_OK && data != null && data.getData() != null) {
             try {
                 String text = readAll(getContentResolver().openInputStream(data.getData()));
