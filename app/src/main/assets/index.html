@@ -14,9 +14,9 @@ header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:15px;letter-spacing:.28em;margin:0;font-weight:700;color:var(--dim)}
 h1 b{color:var(--acc)}
 .badge{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
-.stage{position:relative;aspect-ratio:1;flex:none;width:min(100%,340px,max(170px,calc(100dvh - 535px)));margin:8px auto 4px;display:grid;place-items:center}
-.glow{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle closest-side,var(--c,var(--acc)) 0%,transparent 100%);opacity:.2;pointer-events:none;animation:breathe 3s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.06);opacity:.3}}
+.stage{position:relative;aspect-ratio:1;flex:none;width:min(100%,420px,max(210px,calc(100dvh - 400px)));margin:8px auto 4px;display:grid;place-items:center}
+.glow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle closest-side,var(--c,var(--acc)) 0%,transparent 100%);opacity:.2;pointer-events:none;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.36}}
 svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .track{fill:none;stroke:#141418;stroke-width:10}
 .prog{fill:none;stroke:var(--c,var(--acc));stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--c,var(--acc)))}
@@ -31,7 +31,10 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .dots{display:flex;justify-content:center;gap:10px}
 .dot{width:38px;height:6px;border-radius:6px;background:#17171b;overflow:hidden;position:relative}
 .dot::after{content:"";position:absolute;inset:0;background:var(--acc);transform:scaleX(var(--f,0));transform-origin:left;transition:transform .3s}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid .card{text-align:center;padding:8px 6px}
+.grid .row{display:grid;grid-template-columns:1fr 1fr;gap:4px 0;justify-items:center;margin-top:2px}
+.grid .val{grid-column:1/-1;order:-1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:9px 12px}
 .card label{font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
@@ -72,10 +75,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .detail b{color:var(--txt)}
 .total{text-align:center}
 .tn{font-size:15px;color:var(--dim)}
-.tn b{font-size:28px;color:var(--txt);font-variant-numeric:tabular-nums}
-.bar{height:5px;border-radius:5px;background:#17171b;margin:6px auto 0;max-width:260px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:5px;transition:width .5s;box-shadow:0 0 10px var(--acc)}
-.ts{font-size:12px;color:var(--dim);margin-top:5px}
+.tn b{font-size:32px;color:var(--txt);font-variant-numeric:tabular-nums}
 .timers{display:flex;justify-content:center;gap:34px;min-height:44px}
 .timers div{text-align:center}
 .timers b{display:block;font-size:24px;font-variant-numeric:tabular-nums;color:var(--txt)}
@@ -111,12 +111,12 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
   <div class="timers" id="timers" style="visibility:hidden"><div><b id="tm-set">0:00</b><span id="tm-lbl">Set</span></div><div><b id="tm-all">0:00</b><span>Workout</span></div></div>
   <div class="dots" id="dots"></div>
 
-  <div class="total" id="total"><div class="tn"><b id="tt-n">0</b> / <span id="tt-g">5 000</span> reps</div><div class="bar"><i id="tt-bar"></i></div><div class="ts" id="tt-s"></div></div>
+  <div class="total" id="total"><div class="tn"><b id="tt-n">0</b> push-ups made</div></div>
 
   <div class="grid">
     <div class="card"><label>Level</label><div class="row"><button class="step" data-k="level" data-d="-1">−</button><div class="val" id="v-level">1</div><button class="step" data-k="level" data-d="1">+</button></div><div class="hint" id="h-level"></div></div>
     <div class="card"><label>Sets</label><div class="row"><button class="step" data-k="sets" data-d="-1">−</button><div class="val" id="v-sets">4</div><button class="step" data-k="sets" data-d="1">+</button></div><div class="hint">per workout</div></div>
-        <div class="card" style="grid-column:1/-1"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
+        <div class="card"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
   </div>
 
   <div class="btns">
@@ -143,9 +143,6 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="days" id="days"></div>
     <div class="detail" id="detail">Tap a day</div>
     <div class="leg">less <i style="background:#0f0f13"></i><i style="background:#0b2547"></i><i style="background:#1456a8"></i><i style="background:#3b9bff"></i> more</div>
-  </div>
-  <div class="cal">
-    <div class="ed"><label>Reps goal<input id="goalIn" type="number" inputmode="numeric" min="1"></label><button class="mini pri" id="goalSave" style="align-self:flex-end">Set</button></div>
   </div>
   <div class="cal" id="bk">
     <div class="eb" style="margin-top:0;flex-wrap:wrap"><button class="mini pri" id="bkNow">Back up now</button><button class="mini pri" id="bkDrive">Save to Drive</button><button class="mini" id="bkRes">Restore</button></div>
@@ -260,19 +257,14 @@ $('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph
 var LOG={};try{LOG=JSON.parse(localStorage.getItem('pulog')||'{}')}catch(e){}
 function pad(n){return n<10?'0'+n:''+n}
 function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-var GOAL=5000;try{GOAL=parseInt(localStorage.getItem('pugoal'),10)||5000}catch(e){}
 function fmtN(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}
-function renderTotal(){
-  var t=totalReps(),p=Math.min(100,Math.floor(t/GOAL*100)),left=Math.max(0,GOAL-t);
-  $('tt-n').textContent=fmtN(t);$('tt-g').textContent=fmtN(GOAL);$('tt-bar').style.width=Math.min(100,t/GOAL*100)+'%';
-  $('tt-s').textContent=left>0?p+'% to goal · '+fmtN(left)+' left':'Goal reached · '+fmtN(t-GOAL)+' over';
-}
+function renderTotal(){$('tt-n').textContent=fmtN(totalReps())}
 function totalReps(){var t=0;for(var k in LOG)t+=LOG[k].r||0;return t}
-function exportFile(){try{Android.export(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),goal:GOAL,log:LOG}))}catch(e){}}
-function backup(force){try{if(window.Android)Android.save(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),goal:GOAL,log:LOG}),!!force)}catch(e){}}
+function exportFile(){try{Android.export(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}))}catch(e){}}
+function backup(force){try{if(window.Android)Android.save(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}),!!force)}catch(e){}}
 function saveLog(force){try{localStorage.setItem('pulog',JSON.stringify(LOG))}catch(e){}renderTotal();backup(force===true)}
 window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===3?'Saved where you chose · '+t:r===4?'Cancelled':r===2?'Existing backup has more push-ups — tap Restore first':'Backup failed'};
-window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;if(o.goal>0){GOAL=o.goal;try{localStorage.setItem('pugoal',GOAL)}catch(e){}}for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s,t:b.t||0};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
+window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s,t:b.t||0};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
 function logSet(n,t){var k=dkey(new Date());var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);saveLog()}
 var vm=new Date();vm.setDate(1);var selK=dkey(new Date());
 function lvl(r){return r>=100?3:r>=50?2:r>0?1:0}
@@ -307,12 +299,11 @@ function renderDetail(){
     if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}delete LOG[selK];delArm=false;saveLog(true);renderStats()};
   }
 }
-$('histBtn').addEventListener('click',function(){$('goalIn').value=GOAL;editing=false;delArm=false;vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
+$('histBtn').addEventListener('click',function(){editing=false;delArm=false;vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
 if(!window.Android)$('bk').style.display='none';
 $('bkNow').addEventListener('click',function(){backup(true)});
 $('bkDrive').addEventListener('click',exportFile);
 $('bkRes').addEventListener('click',function(){try{Android.pick()}catch(e){}});
-$('goalSave').addEventListener('click',function(){var g=parseInt($('goalIn').value,10);if(g>0){GOAL=g;try{localStorage.setItem('pugoal',g)}catch(e){}renderTotal();backup(true)}});
 $('closeStats').addEventListener('click',function(){$('stats').classList.remove('show')});
 $('pm').addEventListener('click',function(){vm.setMonth(vm.getMonth()-1);renderStats()});
 $('nm').addEventListener('click',function(){vm.setMonth(vm.getMonth()+1);renderStats()});
