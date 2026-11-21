@@ -153,7 +153,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
   <div class="cal" id="bk">
     <div class="eb" style="margin-top:0;flex-wrap:wrap"><button class="mini pri" id="bkNow">Back up now</button><button class="mini pri" id="bkDrive">Save to Drive</button><button class="mini" id="bkRes">Restore</button></div>
     <div class="detail" style="margin-top:10px">Auto backup</div>
-    <div class="eb" style="margin-top:4px;flex-wrap:wrap" id="bkMode"><button class="mini" data-m="off">Off</button><button class="mini" data-m="workout">After each workout</button><button class="mini" data-m="daily">Once a day</button></div>
+    <div class="eb" style="margin-top:4px;flex-wrap:wrap" id="bkMode"><button class="mini" data-m="off">Off</button><button class="mini" data-m="workout">On</button></div>
     <div class="detail" id="bkmsg"></div>
   </div>
 </div></div>
@@ -286,10 +286,10 @@ function totalReps(){var t=0;for(var k in LOG)t+=LOG[k].r||0;return t}
 function exportFile(){try{Android.export(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}))}catch(e){}}
 function backup(force){try{if(window.Android)Android.save(JSON.stringify({app:'pumpitup',v:1,saved:new Date().toISOString(),total:totalReps(),log:LOG}),!!force)}catch(e){}}
 function saveLog(){try{localStorage.setItem('pulog',JSON.stringify(LOG))}catch(e){}renderTotal()}
-var BKM='off';try{BKM=localStorage.getItem('pubk')||'off'}catch(e){}
-function bkHint(){var m=$('bkmsg');if(m)m.textContent=BKM==='off'?'Tap Back up now to save to Downloads/PumpItUp-backup.json':BKM==='workout'?'Backs up to Downloads after each workout':'Backs up to Downloads once a day, after a workout'}
+var BKM='off';try{BKM=localStorage.getItem('pubk')||'off'}catch(e){}if(BKM!=='workout')BKM='off';
+function bkHint(){var m=$('bkmsg');if(m)m.textContent=BKM==='off'?'Off: tap Back up now to save to Downloads/PumpItUp-backup.json':'On: after each workout it updates the same backup file in Downloads'}
 function renderBkMode(){var b=$('bkMode').children;for(var i=0;i<b.length;i++)b[i].classList.toggle('pri',b[i].getAttribute('data-m')===BKM)}
-function autoBackup(){var d=dkey(new Date()),last='';try{last=localStorage.getItem('pubkday')||''}catch(e){}if(BKM==='workout'||(BKM==='daily'&&last!==d)){try{localStorage.setItem('pubkday',d)}catch(e){}backup(false)}}
+function autoBackup(){if(BKM==='workout')backup(false)}
 window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===3?'Saved where you chose · '+t:r===4?'Cancelled':r===2?'Existing backup has more push-ups — tap Restore first':'Backup failed'};
 window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0;for(var k in o.log){var b=o.log[k],c=LOG[k];if(!c||b.r>c.r){LOG[k]={r:b.r,s:b.s,t:b.t||0};n++}}saveLog(true);renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
 function logSet(n,t){var k=dkey(new Date());var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);saveLog()}
