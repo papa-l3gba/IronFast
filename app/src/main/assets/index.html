@@ -43,6 +43,12 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .step{width:38px;height:38px;border-radius:14px;border:1px solid #23232a;background:#101014;color:var(--txt);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .1s,background .2s}
 .step:active{transform:scale(.88);background:#1b1b22}
 .hint{display:none}
+.card.lock{opacity:.35}
+.card.lock .step{pointer-events:none}
+.cnt{display:flex;align-items:center;gap:14px}
+.adj{width:44px;height:44px;border-radius:16px;border:1px solid #23232a;background:#101014;color:var(--txt);font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer;visibility:hidden}
+.adj:active{transform:scale(.88);background:#1b1b22}
+.cnt.on .adj{visibility:visible}
 .btns{display:flex;gap:12px;margin-top:auto}
 .btn{flex:1;height:60px;border-radius:22px;border:0;font-size:18px;font-weight:800;letter-spacing:.08em;cursor:pointer;transition:transform .1s}
 .btn:active{transform:scale(.96)}
@@ -102,7 +108,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <svg class="ring" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="85"/><circle class="prog" id="prog" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"/></svg>
     <div class="center">
       <div class="phase" id="phase">READY</div>
-      <div class="big" id="big">5</div>
+      <div class="cnt" id="cnt"><button class="adj" id="rm" aria-label="One less">−</button><div class="big" id="big">5</div><button class="adj" id="rp" aria-label="One more">+</button></div>
       <div class="sub" id="sub">reps per set</div>
       <div class="man" id="man"><i></i><u></u></div>
     </div>
@@ -114,8 +120,8 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
   <div class="total" id="total"><div class="tn"><b id="tt-n">0</b> push-ups made</div></div>
 
   <div class="grid">
-    <div class="card"><label>Level</label><div class="row"><button class="step" data-k="level" data-d="-1">−</button><div class="val" id="v-level">1</div><button class="step" data-k="level" data-d="1">+</button></div><div class="hint" id="h-level"></div></div>
-    <div class="card"><label>Sets</label><div class="row"><button class="step" data-k="sets" data-d="-1">−</button><div class="val" id="v-sets">4</div><button class="step" data-k="sets" data-d="1">+</button></div><div class="hint">per workout</div></div>
+    <div class="card" id="c-level"><label>Level</label><div class="row"><button class="step" data-k="level" data-d="-1">−</button><div class="val" id="v-level">1</div><button class="step" data-k="level" data-d="1">+</button></div><div class="hint" id="h-level"></div></div>
+    <div class="card" id="c-sets"><label>Sets</label><div class="row"><button class="step" data-k="sets" data-d="-1">−</button><div class="val" id="v-sets">4</div><button class="step" data-k="sets" data-d="1">+</button></div><div class="hint">per workout</div></div>
         <div class="card"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
   </div>
 
@@ -156,7 +162,16 @@ var S={level:1,sets:4,rest:45};
 try{var sv=JSON.parse(localStorage.getItem('pu')||'{}');for(var k in S)if(typeof sv[k]==='number')S[k]=sv[k];}catch(e){}
 var $=function(i){return document.getElementById(i)};
 var reps=function(){return 3+S.level*2};
-var st={wt:0,setT:0,ph:'idle',set:1,rep:0,t:0,paused:false,last:0,raf:0,done:[]};
+var st={wt:0,setT:0,ph:'idle',set:1,rep:0,t:0,paused:false,last:0,raf:0,done:[],got:0,sum:0,ps:0,ss:0,ws:0,pms:0,pAt:0};
+// Timers run off the wall clock, not frame counts, so they stay right while the screen is off.
+// clk() is wall-clock ms minus all time spent paused.
+function clk(){var n=Date.now();return n-st.pms-(st.paused?n-st.pAt:0)}
+function setPaused(p){if(p===st.paused)return;if(p)st.pAt=Date.now();else st.pms+=Date.now()-st.pAt;st.paused=p}
+// Tell the app when the current countdown ends, so it can alert from the background.
+function syncAlert(){try{if(!window.Android||!Android.setAlert)return;
+  var at=0,ti='',tx='';
+  if(!st.paused&&(st.ph==='rest'||st.ph==='ready')){var d=st.ph==='rest'?S.rest:st.dur;at=Date.now()+Math.max(0,d*1000-(clk()-st.ps));ti=st.ph==='rest'?'Rest over':'Go!';tx='Set '+st.set+' / '+S.sets+' · '+reps()+' reps'}
+  Android.setAlert(at,ti,tx)}catch(e){}}
 var C=534;
 
 var ac=null;
@@ -191,68 +206,74 @@ function renderDots(){
 }
 
 document.querySelectorAll('.step').forEach(function(b){b.addEventListener('click',function(){
-  var k=b.dataset.k,d=+b.dataset.d,l=LIM[k];S[k]=Math.max(l[0],Math.min(l[1],S[k]+d));
-  if(k==='sets'&&st.set>S.sets)st.set=S.sets;
-  vib(8);renderSettings();
-  if(st.ph==='work')$('big').textContent=Math.max(0,reps()-st.rep);
+  var k=b.dataset.k,d=+b.dataset.d,l=LIM[k];
+  if(running()&&(k==='level'||k==='sets'))return;
+  S[k]=Math.max(l[0],Math.min(l[1],S[k]+d));
+  vib(8);renderSettings();syncAlert();
 })});
 
-function begin(ph,t){st.ph=ph;st.t=0;st.dur=t;renderDots();ui()}
+function begin(ph,t,at){st.ph=ph;st.t=0;st.dur=t;st.ps=at||clk();renderDots();ui()}
 function startGetReady(){
   begin('ready',3);color('#31e6ff');$('phase').textContent='GET IN POSITION';$('sub').textContent='starting in';$('big').textContent=3;
 }
-function startWork(){
-  st.setT=0;st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;$('sub').textContent='reps · tap SET DONE when finished';$('big').textContent=reps();beep(880,.25);vib(40);renderDots();ui();
+function startWork(at){
+  st.ps=st.ss=at||clk();st.setT=0;st.rep=0;st.ph='work';st.t=0;color('#3b9bff');$('phase').textContent='SET '+st.set+' / '+S.sets;st.got=reps();$('sub').textContent='reps done · adjust with − / +';$('big').textContent=st.got;beep(880,.25);vib(40);renderDots();ui();
 }
 function startRest(){
   begin('rest',S.rest);color('#ff4fd8');$('phase').textContent='REST';$('sub').textContent='next: set '+(st.set)+' · '+reps()+' reps';$('big').textContent=S.rest;$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);
 }
 function finish(){
-  st.ph='done';color('#3b9bff');$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+' sets × '+reps()+' reps = '+(S.sets*reps())+' push-ups';setProg(1);
+  st.ph='done';color('#3b9bff');$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+' sets · '+st.sum+' push-ups';setProg(1);
   beep(660,.2);setTimeout(function(){beep(880,.2)},180);setTimeout(function(){beep(1100,.4)},360);vib([100,60,100,60,200]);
   cancelAnimationFrame(st.raf);ui();renderDots();updTimers();
 }
 
-function tick(now){
-  var dt=Math.min(.1,(now-st.last)/1000);st.last=now;
-  if(!st.paused){
-    st.t+=dt;st.wt+=dt;if(st.ph==='work')st.setT+=dt;updTimers();
+function tick(){
+  if(running()){
+    var c=clk();st.t=(c-st.ps)/1000;st.wt=(c-st.ws)/1000;if(st.ph==='work')st.setT=(c-st.ss)/1000;updTimers();
     if(st.ph==='ready'){
       var left=Math.ceil(st.dur-st.t);setProg(st.t/st.dur);
       if(String(left)!==$('big').textContent&&left>0){$('big').textContent=left;pop();beep(600,.12)}
-      if(st.t>=st.dur)startWork();
+      if(st.t>=st.dur)startWork(st.ps+st.dur*1000);
     }else if(st.ph==='work'){
       setProg(1);$('man').style.setProperty('--y','0px');
     }else if(st.ph==='rest'){
       var R=S.rest;setProg(1-st.t/R);var l=Math.max(0,Math.ceil(R-st.t));
       if(String(l)!==$('big').textContent){$('big').textContent=l;if(l<=3&&l>0)beep(600,.1)}
-      if(st.t>=R){startWork()}
+      if(st.t>=R){startWork(st.ps+R*1000)}
     }
   }
   st.raf=requestAnimationFrame(tick);
 }
 
+function running(){return st.ph!=='idle'&&st.ph!=='done'}
 function ui(){
-  var run=st.ph!=='idle'&&st.ph!=='done';
+  var run=running();syncAlert();
+  $('c-level').classList.toggle('lock',run);$('c-sets').classList.toggle('lock',run);
+  $('cnt').classList.toggle('on',st.ph==='work');
   $('stop').classList.toggle('hide',!run);$('pause').classList.toggle('hide',!run);
   $('pause').textContent=st.paused?'RESUME':'PAUSE';
   $('main').textContent=st.ph==='idle'?'START':st.ph==='done'?'AGAIN':st.ph==='ready'?'GO':st.ph==='work'?'SET DONE':'SKIP REST';
 }
 $('main').addEventListener('click',function(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  if(st.ph==='idle'||st.ph==='done'){st.set=1;st.wt=0;st.setT=0;st.paused=false;startGetReady();st.last=performance.now();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
+  if(st.ph==='idle'||st.ph==='done'){try{window.Android&&Android.askNotify&&Android.askNotify()}catch(e){}st.set=1;st.sum=0;st.wt=0;st.setT=0;st.paused=false;st.pms=0;st.ws=clk();startGetReady();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
   else if(st.ph==='ready'){startWork()}
   else if(st.ph==='work'){
-    st.paused=false;logSet(reps(),st.setT);updTimers();
+    setPaused(false);st.setT=(clk()-st.ss)/1000;if(st.got>0)logSet(st.got,st.setT);st.sum+=st.got;updTimers();
     if(st.set>=S.sets){finish();return}
     st.set++;startRest();
   }
   else if(st.ph==='rest'){startWork()}
   ui();
 });
-$('stage').addEventListener('click',function(){$('main').click()});
-$('pause').addEventListener('click',function(){st.paused=!st.paused;ui()});
-$('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph='idle';st.set=1;st.wt=0;st.setT=0;st.paused=false;ui();renderSettings();updTimers()});
+$('stage').addEventListener('click',function(){if(!running())$('main').click()});
+function adj(d){return function(e){e.stopPropagation();if(st.ph!=='work')return;st.got=Math.max(0,Math.min(999,st.got+d));$('big').textContent=st.got;pop();vib(8)}}
+$('rm').addEventListener('click',adj(-1));$('rp').addEventListener('click',adj(1));
+$('pause').addEventListener('click',function(){setPaused(!st.paused);ui()});
+// rAF stops while hidden; catch up the moment the app is visible again.
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&running()){cancelAnimationFrame(st.raf);tick()}});
+$('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph='idle';st.set=1;st.wt=0;st.setT=0;st.paused=false;st.pms=0;ui();renderSettings();updTimers()});
 
 var LOG={};try{LOG=JSON.parse(localStorage.getItem('pulog')||'{}')}catch(e){}
 function pad(n){return n<10?'0'+n:''+n}

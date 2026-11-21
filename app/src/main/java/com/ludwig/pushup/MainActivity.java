@@ -5,6 +5,7 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
@@ -32,8 +33,34 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE = 2;
     private String pending = "";
     private static final String NAME = "PumpItUp-backup.json";
+    private static final int REQ_NOTIFY = 3;
+
+    // When the current countdown ends (epoch ms, 0 = none). Set from the page; used to alert while in the background.
+    private volatile long alertAt = 0;
+    private volatile String alertTitle = "", alertText = "";
+    private boolean askedNotify = false;
 
     private class Bridge {
+        @JavascriptInterface
+        public void setAlert(double at, String title, String text) {
+            alertAt = (long) at;
+            alertTitle = title;
+            alertText = text;
+        }
+
+        @JavascriptInterface
+        public void askNotify() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    if (Build.VERSION.SDK_INT >= 33 && !askedNotify
+                            && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        askedNotify = true;
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void save(final String json, final boolean force) {
             final int res = write(json, force);
@@ -144,6 +171,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        AlertReceiver.ensureChannel(this);
     }
 
     @Override
@@ -174,4 +202,16 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { finish(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
+
+    // App hidden or screen off: hand the countdown to the system so it still alerts on time.
+    @Override protected void onStop() {
+        super.onStop();
+        if (alertAt > System.currentTimeMillis() + 300) AlertReceiver.schedule(this, alertAt, alertTitle, alertText);
+    }
+
+    // Back in view: the page catches up from the clock and beeps itself, so drop the system alert.
+    @Override protected void onStart() {
+        super.onStart();
+        AlertReceiver.cancel(this);
+    }
 }
