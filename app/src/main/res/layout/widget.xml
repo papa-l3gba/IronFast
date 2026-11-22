@@ -20,4 +20,7 @@
     <TextView android:id="@+id/w_break" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="2dp" android:text="" android:textColor="#7D7D88" android:textSize="11sp"
         android:gravity="center" android:maxLines="2"/>
+    <TextView android:id="@+id/w_steps" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:text="" android:textColor="#2EE6A6" android:textSize="12sp"
+        android:textStyle="bold" android:visibility="gone"/>
 </LinearLayout>

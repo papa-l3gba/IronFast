@@ -30,6 +30,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private WebView web;
     private DriveSync drive;
+    private HealthBridge health;
 
     void js(final String code) {
         runOnUiThread(new Runnable() { public void run() { if (web != null) web.evaluateJavascript(code, null); } });
@@ -95,6 +96,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void driveSignOut() { drive.signOut(); }
         @JavascriptInterface public void driveDownload() { drive.download(); }
         @JavascriptInterface public void driveUpload(String json) { drive.upload(json); }
+
+        @JavascriptInterface public String hcStatus() { return health.status(); }
+        @JavascriptInterface public void hcConnect() { health.connect(); }
+        @JavascriptInterface public void hcSettings() { health.openSettings(); }
+        @JavascriptInterface public void hcRefresh() { health.refresh(); }
+        @JavascriptInterface public void hcWorkout(String json) { health.writeWorkout(json); }
+        @JavascriptInterface public String hcSteps() { return String.valueOf(HealthBridge.shownToday(MainActivity.this)); }
 
         @JavascriptInterface
         public void ding() { Chime.play(MainActivity.this); }
@@ -274,6 +282,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         drive = new DriveSync(this);
+        health = new HealthBridge(this);
         web.addJavascriptInterface(new Bridge(), "Android");
         host = new java.lang.ref.WeakReference<>(this);
         setContentView(web);
@@ -316,8 +325,18 @@ public class MainActivity extends Activity {
         WorkoutService.stop(this);
         super.onDestroy();
     }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onPause() { super.onPause(); web.onPause(); health.stop(); }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume();
+        health.start();
+        if (ReminderReceiver.prefs(this).getBoolean("hc_on", false)) health.refresh();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == HealthBridge.REQ_HEALTH || req == HealthBridge.REQ_ACT) health.onPermissions(req);
+    }
 
     // App hidden or screen off: hand the countdown to the system so it still alerts on time.
     @Override protected void onStop() {

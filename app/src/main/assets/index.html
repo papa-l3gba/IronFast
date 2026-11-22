@@ -170,6 +170,14 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .hr .ht{flex:1;min-width:0;font-size:13px;color:var(--dim);line-height:1.35}
 .hr .ht b{display:block;color:var(--txt);font-size:14px}
 .hr .mini{padding:7px 12px;font-size:12px}
+.stc{display:inline-flex;align-items:center;gap:5px;color:#2ee6a6;font-weight:700;font-variant-numeric:tabular-nums}
+.stc .lv,.hcs .lv{width:7px;height:7px;border-radius:50%;background:#2ee6a6;box-shadow:0 0 8px #2ee6a6;animation:breathe 1.6s ease-in-out infinite}
+.hcs{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 6px}
+.hcs b{font-size:40px;font-weight:800;color:#2ee6a6;font-variant-numeric:tabular-nums}
+.hcs span{color:var(--dim);font-size:14px}
+.hcr{display:flex;justify-content:center;gap:14px;font-size:14px;color:var(--dim);flex-wrap:wrap}
+.hcr b{color:var(--txt)}
+#hcChart svg{width:100%;height:120px;display:block;margin-top:10px}
 .bwn{font-size:13px;color:var(--dim)}
 .bwn b{color:var(--txt);font-size:18px}
 #bwChart svg{width:100%;height:130px;display:block;margin-top:8px}
@@ -240,6 +248,10 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="days" id="days"></div>
     <div class="detail" id="detail">Tap a day</div>
     <div class="leg" id="leg"></div>
+  </div>
+  <div class="cal" id="hcCard">
+    <div class="calh"><strong>Samsung Health</strong><span class="bwn" id="hcNow"></span></div>
+    <div id="hcBody"></div>
   </div>
   <div class="cal" id="histCard">
     <div class="calh"><strong>History</strong><div class="seg" id="hFilter"><button class="mini" data-h="all">All</button><button class="mini" data-h="one">This exercise</button></div></div>
@@ -445,6 +457,7 @@ function startRest(){
   $('phase').textContent='REST';$('sub').textContent='next: set '+st.set+' · '+repTxt();$('big').textContent=S.rest;color('#ff4fd8');$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);begin('rest',S.rest);
 }
 function finish(){
+  try{if(window.Android&&Android.hcWorkout){var tEnd=Date.now();Android.hcWorkout(JSON.stringify({ex:ex,name:EX[ex].name,start:Math.round(tEnd-(st.wt||0)*1000),end:tEnd,reps:st.sum,sets:S.sets,lbs:isW()?S.kg:0,lbsTxt:fmtKg(S.kg||0)}))}}catch(e){}
   st.ph='done';autoBackup();if(st.hit)setTimeout(showSugg,900);color(EX[ex].acc);$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+(S.sets===1?' set · ':' sets · ')+st.sum+' '+EX[ex].unit;setProg(1);
   beep(660,.2);setTimeout(function(){beep(880,.2)},180);setTimeout(function(){beep(1100,.4)},360);vib([100,60,100,60,200]);
   cancelAnimationFrame(st.raf);ui();renderDots();updTimers();
@@ -563,7 +576,7 @@ function renderStats(){
   $('t-today').textContent=(LOG[tk]&&LOG[tk].r)||0;$('t-total').textContent=total;$('t-month').textContent=mon;
   $('t-streak').textContent=streak;$('t-best').textContent=best;$('t-days').textContent=keys.length;
   var rc=recs(LOG);$('t-bset').textContent=rc.set;if(!isW()){$('t-x').textContent=rc.week;$('t-xl').textContent='Best week'}else{$('t-x').textContent=rc.kg?fmtKg(rc.kg)+' lbs':'0';$('t-xl').textContent='Heaviest'}
-  renderChart();renderHist();renderBW();
+  renderChart();renderHist();renderBW();renderHC();
   $('leg').innerHTML=ORDER.map(function(x){return '<i style="background:'+EX[x].acc+'"></i> '+esc(SHORTN(x))}).join('&nbsp; ');
   $('mname').textContent=vm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   var first=(new Date(vm.getFullYear(),vm.getMonth(),1).getDay()+6)%7,dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate(),g=$('days');g.innerHTML='';
@@ -683,6 +696,7 @@ function renderToday(){fitSoon();
     if(!p.length)el.innerHTML='Today: rest day 😌';
     else{var h='Today:';p.forEach(function(x){var e=LOGS[x][tk],ok=e&&e.r>0;h+='<span class="pc'+(ok?' ok':'')+'" data-x="'+x+'" style="--pc:'+EX[x].acc+'"><i></i>'+EX[x].name+(ok?' ✓':'')+'</span>'});
       if(p.every(function(x){var e=LOGS[x][tk];return e&&e.r>0}))h+='<span>All done 🎉</span>';el.innerHTML=h}}
+  if(STEPS>=0)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">'+(HCST&&HCST.act&&HCST.sensor?'<i class="lv"></i>':'')+'👟 <span id="stepN">'+STEPS.toLocaleString()+'</span></span>');
 }
 $('todayPlan').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-x]');
   if(t){setEx(t.getAttribute('data-x'));return}
@@ -802,8 +816,57 @@ $('bwSave').addEventListener('click',function(){var v=parseFloat($('bwIn').value
   BW[k]={w:Math.round(v*10)/10,m:Date.now()};saveBW();$('bwIn').value='';bwDel='';vib(10);renderBW()});
 $('bwList').addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;
   if(bwDel!==k){bwDel=k;renderBW();return}BW[k]={w:0,m:Date.now()};bwDel='';saveBW();renderBW()});
+
+// ---- Samsung Health (through Health Connect): steps, heart rate, weight in; workouts out
+var hasHC=!!(window.Android&&Android.hcStatus),HCST=null,HCD=null,STEPS=-1,hcTried=false;
+try{HCD=JSON.parse(localStorage.getItem('puhc')||'null')}catch(e){}
+function hcLoad(){if(!hasHC){$('hcCard').style.display='none';return}
+  try{HCST=JSON.parse(Android.hcStatus())}catch(e){HCST={sup:false}}
+  try{var n=parseInt(Android.hcSteps(),10);if(n>=0)STEPS=n}catch(e){}
+  if(STEPS<0&&HCD&&HCD.steps&&HCD.day===dkey(new Date())&&HCD.steps[HCD.day]!=null)STEPS=HCD.steps[HCD.day];
+  renderHC();renderToday();if(HCST.granted>0)try{Android.hcRefresh()}catch(e){}}
+function hcMergeWeight(w){if(!w)return;var ch=false;for(var k in w){var v=w[k],e=BW[k];if(!(v>0))continue;
+  if(!e||(e.hc&&e.w!==v)){BW[k]={w:v,m:1,hc:1};ch=true}}
+  if(ch){saveBW(true);if($('stats').classList.contains('show'))renderBW()}}
+window.__hc=function(kind,p){try{
+  if(kind==='perm'){HCST=JSON.parse(p);hcTried=true}
+  else if(kind==='data'){var d=JSON.parse(p);HCST=d.status||HCST;var tk=dkey(new Date());
+    if(d.steps){HCD={steps:d.steps,day:tk,hr:d.hr||null,t:Date.now()};try{localStorage.setItem('puhc',JSON.stringify(HCD))}catch(e){}}
+    else if(d.hr&&HCD)HCD.hr=d.hr;
+    if(d.live>=0)STEPS=d.live;else if(d.steps&&d.steps[tk]!=null)STEPS=d.steps[tk];
+    hcMergeWeight(d.weight);HCD&&(HCD.err=d.err||'')}
+  else if(kind==='wrote'){toastMini('Saved to Samsung Health ✓')}
+  renderHC();renderToday()}catch(e){}};
+window.__steps=function(n){STEPS=n;if(HCD&&HCD.steps&&HCD.day===dkey(new Date()))HCD.steps[HCD.day]=Math.max(HCD.steps[HCD.day]||0,n);
+  var a=document.getElementById('stepN');if(a)a.textContent=n.toLocaleString();else renderToday();
+  var b=document.getElementById('hcStepN');if(b)b.textContent=n.toLocaleString()};
+function toastMini(t){var e=$('hcNow');if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=''},4000)}
+function renderHC(){if(!hasHC)return;var b=$('hcBody'),st=HCST||{};
+  if(!st.sup){b.innerHTML='<div class="detail">Samsung Health sync needs Android 14 or newer.</div>';return}
+  if(!st.granted){b.innerHTML='<div class="detail" style="margin-top:0">See your steps, heart rate and weight here, and send your workouts to Samsung Health.</div>'+
+    (hcTried?'<div class="detail">The permission was not given. Tap <b>Open Health Connect</b> and allow Pump It Up.</div>':'')+
+    '<div class="eb"><button class="mini pri" id="hcGo">Connect</button>'+(hcTried?'<button class="mini" id="hcSet">Open Health Connect</button>':'')+'</div>';return}
+  var tk=dkey(new Date()),live=st.act&&st.sensor,h='';
+  h+='<div class="hcs">'+(live?'<i class="lv"></i>':'')+'<b id="hcStepN">'+(STEPS>=0?STEPS.toLocaleString():'–')+'</b><span>steps today</span></div>';
+  var hr=HCD&&HCD.hr;
+  if(hr&&(hr.last||hr.avg)){h+='<div class="hcr">';if(hr.last)h+='<span>❤️ <b>'+hr.last+'</b> bpm '+(Date.now()-hr.at<3600e3?'now':'at '+new Date(hr.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))+'</span>';
+    if(hr.avg)h+='<span>avg <b>'+hr.avg+'</b>'+(hr.min?' · '+hr.min+'–'+hr.max:'')+'</span>';h+='</div>'}
+  h+='<div id="hcChart">'+hcChart()+'</div>';
+  var notes=[];if(st.write)notes.push('Workouts are sent to Samsung Health');if(st.granted<st.all)notes.push('Some permissions are off');if(!st.act&&st.sensor)notes.push('Live steps are off');
+  if(HCD&&HCD.err)notes.push('Could not read everything');
+  h+='<div class="detail">'+notes.join(' · ')+'</div><div class="eb"><button class="mini" id="hcRef">Refresh</button><button class="mini" id="hcSet">Permissions</button>'+(!st.act&&st.sensor?'<button class="mini pri" id="hcGo">Turn on live steps</button>':'')+'</div>';
+  b.innerHTML=h}
+function hcChart(){var d=HCD&&HCD.steps;if(!d)return '';var t=new Date(),ks=[];for(var i=13;i>=0;i--){var x=new Date(t);x.setDate(t.getDate()-i);ks.push(dkey(x))}
+  var tk=ks[13],v=ks.map(function(k){return k===tk&&STEPS>=0?Math.max(STEPS,d[k]||0):(d[k]||0)}),mx=Math.max.apply(null,v.concat([1000])),bw=300/14;
+  var s='<svg viewBox="0 0 300 120" preserveAspectRatio="none">';
+  ks.forEach(function(k,i){var hh=v[i]/mx*92,x=i*bw+3;s+='<rect x="'+x.toFixed(1)+'" y="'+(100-hh).toFixed(1)+'" width="'+(bw-6).toFixed(1)+'" height="'+Math.max(hh,1.5).toFixed(1)+'" rx="3" fill="#2ee6a6" opacity="'+(k===tk?1:.45)+'"/>';
+    if(i%2===0||k===tk)s+='<text x="'+(x+(bw-6)/2).toFixed(1)+'" y="114" fill="#7d7d88" font-size="8" text-anchor="middle">'+new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'narrow'})+'</text>'});
+  s+='<text x="298" y="9" fill="#7d7d88" font-size="8" text-anchor="end">'+Math.round(mx).toLocaleString()+'</text></svg>';return s}
+$('hcCard').addEventListener('click',function(e){var id=e.target.id;
+  if(id==='hcGo'){hcTried=true;Android.hcConnect()}else if(id==='hcSet')Android.hcSettings();else if(id==='hcRef'){Android.hcRefresh();vib(10)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&hasHC){try{HCST=JSON.parse(Android.hcStatus())}catch(e){}renderHC()}});
 drvRender();
-renderTabs();applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();fitSoon();setTimeout(fitStage,300);
+renderTabs();applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();hcLoad();fitSoon();setTimeout(fitStage,300);
 if(DRV.on)setTimeout(cloudSync,1500);
 })();
 </script>

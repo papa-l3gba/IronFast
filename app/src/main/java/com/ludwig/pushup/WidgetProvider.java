@@ -33,8 +33,33 @@ public class WidgetProvider extends AppWidgetProvider {
     }
 
     @Override
-    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+    public void onUpdate(final Context c, AppWidgetManager m, int[] ids) {
         m.updateAppWidget(ids, views(c));
+        // Every so often (about every 30 min): read the step counter once so the widget's steps stay fresh.
+        if (!ReminderReceiver.prefs(c).getBoolean("hc_on", false) || !HealthBridge.hasAct(c)) return;
+        final android.hardware.Sensor s = HealthBridge.sensor(c);
+        if (s == null) return;
+        final android.hardware.SensorManager sm = (android.hardware.SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
+        final PendingResult pr = goAsync();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final boolean[] done = {false};
+        final android.hardware.SensorEventListener l = new android.hardware.SensorEventListener() {
+            public void onSensorChanged(android.hardware.SensorEvent e) {
+                if (done[0]) return;
+                done[0] = true;
+                HealthBridge.counted(c, e.values[0]);
+                sm.unregisterListener(this);
+                AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, WidgetProvider.class), views(c));
+                pr.finish();
+            }
+            public void onAccuracyChanged(android.hardware.Sensor x, int a) { }
+        };
+        try {
+            sm.registerListener(l, s, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+            h.postDelayed(new Runnable() {
+                public void run() { if (!done[0]) { done[0] = true; sm.unregisterListener(l); pr.finish(); } }
+            }, 8000);
+        } catch (Exception e) { pr.finish(); }
     }
 
     static RemoteViews views(Context c) {
@@ -65,6 +90,9 @@ public class WidgetProvider extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setTextViewText(R.id.w_total, String.valueOf(total));
         v.setTextViewText(R.id.w_streak, streak > 0 ? "🔥 " + streak + "-day streak" : "Start a streak today");
+        long steps = HealthBridge.shownToday(c);
+        v.setTextViewText(R.id.w_steps, steps >= 0 ? "👟 " + String.format(Locale.US, "%,d", steps) + " steps" : "");
+        v.setViewVisibility(R.id.w_steps, steps >= 0 ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setTextViewText(R.id.w_break, sb.length() > 0 ? sb.toString() : "No reps yet today");
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
