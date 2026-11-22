@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="12dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="PUMP IT UP" android:textColor="#3B9BFF" android:textSize="11sp"
+        android:textStyle="bold" android:letterSpacing="0.2"/>
+    <TextView android:id="@+id/w_total" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="0" android:textColor="#FFFFFF" android:textSize="38sp" android:textStyle="bold"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="reps today" android:textColor="#7D7D88" android:textSize="12sp"/>
+    <TextView android:id="@+id/w_streak" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:text="Start a streak today" android:textColor="#FFD84F"
+        android:textSize="13sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/w_break" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp" android:text="" android:textColor="#7D7D88" android:textSize="11sp"
+        android:gravity="center" android:maxLines="2"/>
+</LinearLayout>

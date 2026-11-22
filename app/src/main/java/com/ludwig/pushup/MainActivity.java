@@ -39,6 +39,17 @@ public class MainActivity extends Activity {
     private volatile long alertAt = 0;
     private volatile String alertTitle = "", alertText = "";
     private boolean askedNotify = false;
+    private volatile boolean stopped = false, workoutOn = false;
+    private static java.lang.ref.WeakReference<MainActivity> host = new java.lang.ref.WeakReference<>(null);
+
+    /** A lock-screen / notification button was pressed: hand it to the page ("play", "pause", "toggle", "skip"). */
+    static void mediaAction(final String a) {
+        final MainActivity m = host.get();
+        if (m == null || m.web == null) return;
+        m.runOnUiThread(new Runnable() {
+            public void run() { m.web.evaluateJavascript("window.__media&&window.__media('" + a + "')", null); }
+        });
+    }
 
     private class Bridge {
         @JavascriptInterface
@@ -46,6 +57,35 @@ public class MainActivity extends Activity {
             alertAt = (long) at;
             alertTitle = title;
             alertText = text;
+            // Changed from the lock screen while the app is hidden: update the system alarm right away.
+            if (stopped) {
+                if (alertAt > System.currentTimeMillis() + 300) AlertReceiver.schedule(MainActivity.this, alertAt, alertTitle, alertText);
+                else AlertReceiver.cancel(MainActivity.this);
+            }
+        }
+
+        @JavascriptInterface
+        public void stats(String json) {
+            ReminderReceiver.prefs(MainActivity.this).edit().putString("stats", json).apply();
+            WidgetProvider.updateAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String getReminder() {
+            android.content.SharedPreferences p = ReminderReceiver.prefs(MainActivity.this);
+            return "{\"on\":" + p.getBoolean("rem_on", false) + ",\"h\":" + p.getInt("rem_h", 18) + ",\"m\":" + p.getInt("rem_m", 0) + "}";
+        }
+
+        @JavascriptInterface
+        public void setReminder(boolean on, int h, int m) {
+            ReminderReceiver.prefs(MainActivity.this).edit().putBoolean("rem_on", on).putInt("rem_h", h).putInt("rem_m", m).apply();
+            ReminderReceiver.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void media(String json) {
+            try { workoutOn = new JSONObject(json).optBoolean("on", false); } catch (Exception e) { workoutOn = false; }
+            WorkoutService.update(MainActivity.this, json);
         }
 
         @JavascriptInterface
@@ -199,9 +239,11 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "Android");
+        host = new java.lang.ref.WeakReference<>(this);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         AlertReceiver.ensureChannel(this);
+        ReminderReceiver.schedule(this);
     }
 
     @Override
@@ -229,19 +271,28 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override public void onBackPressed() { finish(); }
+    // During a workout, Back just hides the app so the workout keeps going on the lock screen.
+    @Override public void onBackPressed() { if (workoutOn) moveTaskToBack(true); else finish(); }
+
+    @Override protected void onDestroy() {
+        if (host.get() == this) host = new java.lang.ref.WeakReference<>(null);
+        WorkoutService.stop(this);
+        super.onDestroy();
+    }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
 
     // App hidden or screen off: hand the countdown to the system so it still alerts on time.
     @Override protected void onStop() {
         super.onStop();
+        stopped = true;
         if (alertAt > System.currentTimeMillis() + 300) AlertReceiver.schedule(this, alertAt, alertTitle, alertText);
     }
 
     // Back in view: the page catches up from the clock and beeps itself, so drop the system alert.
     @Override protected void onStart() {
         super.onStart();
+        stopped = false;
         AlertReceiver.cancel(this);
     }
 }

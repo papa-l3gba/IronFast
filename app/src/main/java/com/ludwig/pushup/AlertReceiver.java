@@ -78,6 +78,7 @@ public class AlertReceiver extends BroadcastReceiver {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         boolean shown = Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled();
         nm.notify(NOTIF_ID, b.build());
+        WorkoutService.refresh();
         // Still buzz if notifications are turned off for the app.
         if (!shown) {
             try {
