@@ -29,6 +29,11 @@ import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private DriveSync drive;
+
+    void js(final String code) {
+        runOnUiThread(new Runnable() { public void run() { if (web != null) web.evaluateJavascript(code, null); } });
+    }
     private static final int REQ_PICK = 1;
     private static final int REQ_SAVE = 2;
     private String pending = "";
@@ -84,6 +89,12 @@ public class MainActivity extends Activity {
                 return f.exists() ? readAll(new FileInputStream(f)) : "";
             } catch (Exception e) { return ""; }
         }
+
+        @JavascriptInterface public String driveStatus() { return drive.status(); }
+        @JavascriptInterface public void driveSignIn() { drive.signIn(); }
+        @JavascriptInterface public void driveSignOut() { drive.signOut(); }
+        @JavascriptInterface public void driveDownload() { drive.download(); }
+        @JavascriptInterface public void driveUpload(String json) { drive.upload(json); }
 
         @JavascriptInterface
         public void ding() { Chime.play(MainActivity.this); }
@@ -262,6 +273,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        drive = new DriveSync(this);
         web.addJavascriptInterface(new Bridge(), "Android");
         host = new java.lang.ref.WeakReference<>(this);
         setContentView(web);
@@ -273,6 +285,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == DriveSync.REQ_AUTH) { drive.onResult(res, data); return; }
         if (req == REQ_SAVE) {
             int ok = 0;
             if (res == RESULT_OK && data != null && data.getData() != null) {

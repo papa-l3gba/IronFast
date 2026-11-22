@@ -236,6 +236,11 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="eb" style="margin-top:4px;flex-wrap:wrap" id="bkMode"><button class="mini" data-m="off">Off</button><button class="mini" data-m="workout">On</button></div>
     <div class="detail" id="bkmsg"></div>
   </div>
+  <div class="cal" id="drvCard">
+    <div class="calh"><strong>Google Drive sync</strong></div>
+    <div class="detail" id="drvMsg" style="margin-top:0">Sign in to save every workout to your Google Drive right away and keep your phones in sync.</div>
+    <div class="eb" id="drvBtns"></div>
+  </div>
 </div></div>
 <div id="toast" onclick="this.classList.remove('show')"></div>
 <script>
@@ -450,20 +455,20 @@ function allReps(){var t=0;ORDER.forEach(function(x){t+=totalReps(LOGS[x])});ret
 function payload(){return JSON.stringify({app:'pumpitup',v:2,unit:'lb',saved:new Date().toISOString(),total:allReps(),log:LOGS.push,logs:{bench:LOGS.bench,db:LOGS.db}})}
 function exportFile(){try{Android.export(payload())}catch(e){}}
 function backup(force){try{if(window.Android)Android.save(payload(),!!force)}catch(e){}}
-function saveLog(){try{localStorage.setItem(EX[ex].lk,JSON.stringify(LOG))}catch(e){}renderTotal();pushStats();if(typeof renderToday==='function')renderToday()}
-function saveAll(){ORDER.forEach(function(x){try{localStorage.setItem(EX[x].lk,JSON.stringify(LOGS[x]))}catch(e){}});renderTotal();pushStats();renderToday()}
+function saveLog(){try{localStorage.setItem(EX[ex].lk,JSON.stringify(LOG))}catch(e){}renderTotal();pushStats();syncSoon();if(typeof renderToday==='function')renderToday()}
+function saveAll(){ORDER.forEach(function(x){try{localStorage.setItem(EX[x].lk,JSON.stringify(LOGS[x]))}catch(e){}});renderTotal();pushStats();renderToday();syncSoon()}
 var BKM='off';try{BKM=localStorage.getItem('pubk')||'off'}catch(e){}if(BKM!=='workout')BKM='off';
 function bkHint(){var m=$('bkmsg');if(m)m.textContent=BKM==='off'?'Off: tap Back up now to save to Downloads/PumpItUp-backup.json (all exercises)':'On: after each workout it updates the same backup file in Downloads'}
 function renderBkMode(){var b=$('bkMode').children;for(var i=0;i<b.length;i++)b[i].classList.toggle('pri',b[i].getAttribute('data-m')===BKM)}
 function autoBackup(){if(BKM==='workout')backup(false)}
 window.__backupDone=function(r){var m=$('bkmsg');if(!m)return;var t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});m.textContent=r===1?'Backed up to Downloads · '+t:r===3?'Saved where you chose · '+t:r===4?'Cancelled':r===2?'Existing backup has more reps — tap Restore first':'Backup failed'};
-function copyDay(b){var o={r:b.r,s:b.s||0,t:b.t||0};['L','R','b','w','v'].forEach(function(f){if(typeof b[f]==='number')o[f]=b[f]});return o}
+function copyDay(b){var o={r:b.r,s:b.s||0,t:b.t||0};['L','R','b','w','v','m'].forEach(function(f){if(typeof b[f]==='number')o[f]=b[f]});return o}
 window.__restore=function(text){var m=$('bkmsg');try{var o=JSON.parse(text);if(!o||o.app!=='pumpitup'||!o.log)throw 0;var n=0,src={push:o.log};
   if(o.logs)for(var x in o.logs)if(x!=='push'&&LOGS[x]){src[x]=JSON.parse(JSON.stringify(o.logs[x]||{}));if(o.unit!=='lb')toLbLog(src[x])}
   for(var x2 in src){var L=src[x2]||{},D=LOGS[x2];for(var k in L){var b=L[k],c=D[k];if(b&&typeof b.r==='number'&&(!c||b.r>c.r)){D[k]=copyDay(b);n++}}}
   saveAll();renderStats();m.textContent='Restored · '+n+' day'+(n===1?'':'s')+' updated'}catch(e){m.textContent='Not a Pump It Up backup file'}};
 function recs(L){var o={set:0,day:0,kg:0,week:0},wk={};for(var k in L){var d=L[k];if(!d)continue;o.set=Math.max(o.set,d.b||0);o.day=Math.max(o.day,d.r||0);o.kg=Math.max(o.kg,d.w||0);var w=wkey(new Date(k+'T00:00:00'));wk[w]=(wk[w]||0)+(d.r||0)}for(var x in wk)o.week=Math.max(o.week,wk[x]);return o}
-function logSet(n,t,L,R){var k=dkey(new Date()),p=recs(LOG);var e=LOG[k]||(LOG[k]={r:0,s:0});e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);if(L!==null&&L!==undefined){e.L=(e.L||0)+L;e.R=(e.R||0)+R}
+function logSet(n,t,L,R){var k=dkey(new Date()),p=recs(LOG);var e=LOG[k]||(LOG[k]={r:0,s:0});e.m=Date.now();e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);if(L!==null&&L!==undefined){e.L=(e.L||0)+L;e.R=(e.R||0)+R}
   e.b=Math.max(e.b||0,n);if(ex!=='push'){e.w=Math.max(e.w||0,S.kg);e.v=(e.v||0)+Math.round(n*S.kg)}
   saveLog();
   // Personal records: only once there is an earlier record to beat.
@@ -505,7 +510,7 @@ function renderDetail(){
   var s=LOG[selK],has=!!(s&&s.r),dt=new Date(selK+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}),d=$('detail');
   if(editing){
     d.innerHTML='<b>'+dt+'</b><div class="ed"><label>'+U+'<input id="e-r" type="number" inputmode="numeric" min="0" value="'+((s&&s.r)||0)+'"></label><label>Sets<input id="e-s" type="number" inputmode="numeric" min="0" value="'+((s&&s.s)||0)+'"></label></div><div class="eb"><button class="mini pri" id="e-save">Save</button><button class="mini" id="e-cancel">Cancel</button></div>';
-    $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)delete LOG[selK];else{var o=s?copyDay(s):{t:0};o.r=r;o.s=n||1;if(!s||s.r!==r){delete o.L;delete o.R}if(o.b)o.b=Math.min(o.b,r);if(typeof o.v==='number'&&s&&s.r!==r&&s.r)o.v=Math.round(o.v*r/s.r);LOG[selK]=o}saveLog();editing=false;renderStats()};
+    $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)LOG[selK]={r:0,s:0,m:Date.now()};else{var o=s?copyDay(s):{t:0};o.r=r;o.s=n||1;if(!s||s.r!==r){delete o.L;delete o.R}if(o.b)o.b=Math.min(o.b,r);if(typeof o.v==='number'&&s&&s.r!==r&&s.r)o.v=Math.round(o.v*r/s.r);o.m=Date.now();LOG[selK]=o}saveLog();editing=false;renderStats()};
     $('e-cancel').onclick=function(){editing=false;renderDetail()};
   }else{
     var dn=doneOn(selK),h='<b>'+dt+'</b>';
@@ -514,7 +519,7 @@ function renderDetail(){
     var nm=E.name.toLowerCase();
     d.innerHTML=h+'<div class="eb"><button class="mini" id="e-edit">'+(has?'Edit ':'Add ')+nm+'</button>'+(has?'<button class="mini del" id="e-del">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</div>';
     $('e-edit').onclick=function(){editing=true;delArm=false;renderDetail()};
-    if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}delete LOG[selK];delArm=false;saveLog();renderStats()};
+    if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}LOG[selK]={r:0,s:0,m:Date.now()};delArm=false;saveLog();renderStats()};
   }
 }
 $('histBtn').addEventListener('click',function(){editing=false;delArm=false;vm=new Date();vm.setDate(1);selK=dkey(new Date());renderStats();$('stats').classList.add('show')});
@@ -591,7 +596,7 @@ function planOn(){return !!PLAN.days}
 function wd(d){return (d.getDay()+6)%7}
 function planFor(k){return planOn()?PLAN.days[wd(new Date(k+'T00:00:00'))]:[]}
 function missed(k){if(!planOn()||!PLAN.since||k<PLAN.since)return false;return planFor(k).some(function(x){var e=LOGS[x][k];return !(e&&e.r>0)})}
-function savePlan(){if(PLAN.days&&!PLAN.days.some(function(d){return d.length}))PLAN.days=null;try{localStorage.setItem('puplan',JSON.stringify(PLAN))}catch(e){}renderPlan();renderToday();pushStats();if($('stats').classList.contains('show'))renderStats()}
+function savePlan(){PLAN.m=Date.now();if(PLAN.days&&!PLAN.days.some(function(d){return d.length}))PLAN.days=null;try{localStorage.setItem('puplan',JSON.stringify(PLAN))}catch(e){}syncSoon();renderPlan();renderToday();pushStats();if($('stats').classList.contains('show'))renderStats()}
 function renderToday(){
   var el=$('todayPlan'),tk=dkey(new Date());
   if(!planOn()){el.innerHTML='<span class="lnk" id="planLnk">Set up a weekly plan</span>';}
@@ -615,7 +620,40 @@ $('planDays').addEventListener('click',function(e){var b=e.target;if(!b.getAttri
   var a=PLAN.days[d],i=a.indexOf(x);if(i>=0)a.splice(i,1);else{a.push(x);a.sort(function(p,q){return ORDER.indexOf(p)-ORDER.indexOf(q)})}vib(8);savePlan()});
 // Open on the first planned exercise not done yet today.
 (function(){if(!planOn())return;var tk=dkey(new Date()),p=planFor(tk).filter(function(x){var e=LOGS[x][tk];return !(e&&e.r>0)});if(p.length&&p.indexOf(ex)<0){ex=p[0];S=SET[ex];LOG=LOGS[ex]}})();
+// ---- Google Drive sync: download, merge by day (newest change wins), upload
+var DRV={on:false,email:'',last:0},syncing=false,again=false,syncT=0,hasDrive=!!(window.Android&&Android.driveStatus);
+try{if(hasDrive)DRV=JSON.parse(Android.driveStatus())}catch(e){}
+function drvRender(msg){if(!hasDrive){$('drvCard').style.display='none';return}
+  var b=$('drvBtns');
+  if(!DRV.on){b.innerHTML='<button class="mini pri" id="drvIn">Sign in with Google</button>';$('drvIn').onclick=function(){$('drvMsg').textContent='Opening Google sign-in…';try{Android.driveSignIn()}catch(e){}};
+    if(msg)$('drvMsg').textContent=msg;return}
+  b.innerHTML='<button class="mini pri" id="drvNow">Sync now</button><button class="mini" id="drvOut">Sign out</button>';
+  $('drvNow').onclick=function(){cloudSync()};$('drvOut').onclick=function(){try{Android.driveSignOut()}catch(e){}DRV={on:false};drvRender('Signed out. Your workouts stay on this phone.')};
+  var t=DRV.last?new Date(DRV.last).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'not yet';
+  $('drvMsg').textContent=msg||('On'+(DRV.email?' · '+DRV.email:'')+' · last saved '+t);
+}
+function syncSoon(){if(!DRV||!DRV.on)return;clearTimeout(syncT);syncT=setTimeout(cloudSync,2500)}
+function cloudSync(){if(!DRV.on)return;if(syncing){again=true;return}syncing=true;drvRender('Syncing…');try{Android.driveDownload()}catch(e){syncing=false}}
+function syncPayload(){return JSON.stringify({app:'pumpitup',v:3,unit:'lb',saved:new Date().toISOString(),total:allReps(),logs:{push:LOGS.push,bench:LOGS.bench,db:LOGS.db},plan:PLAN})}
+function mergeIn(o){var n=0;
+  ORDER.forEach(function(x){var L=(o.logs&&o.logs[x])||{},D=LOGS[x];for(var k in L){var b=L[k],c=D[k];if(!b||typeof b.r!=='number')continue;
+    var bm=b.m||0,cm=c?(c.m||0):0,take=!c||(bm!==cm?bm>cm:b.r>c.r);
+    if(take&&JSON.stringify(b)!==JSON.stringify(c)){D[k]=b;n++}}});
+  if(o.plan&&(o.plan.m||0)>(PLAN.m||0)){PLAN=o.plan;try{localStorage.setItem('puplan',JSON.stringify(PLAN))}catch(e){}renderPlan();n++}
+  return n}
+window.__driveGot=function(ok,text){
+  if(ok&&text){try{var o=JSON.parse(text);if(o&&o.app==='pumpitup'){var n=mergeIn(o);
+    if(n){ORDER.forEach(function(x){try{localStorage.setItem(EX[x].lk,JSON.stringify(LOGS[x]))}catch(e){}});renderTotal();pushStats();renderToday();if($('stats').classList.contains('show'))renderStats()}}}catch(e){}}
+  try{Android.driveUpload(syncPayload())}catch(e){syncing=false}};
+window.__drive=function(ev,a){
+  if(ev==='signedin'){DRV.on=true;DRV.email=a||'';drvRender('Signed in. Syncing…');syncing=false;cloudSync();return}
+  syncing=false;
+  if(ev==='saved'){DRV.last=a;drvRender();if(again){again=false;cloudSync()}return}
+  if(ev==='signin'){try{Android.driveSignOut()}catch(e){}DRV={on:false};drvRender('Google needs you to sign in again');return}
+  drvRender(a||'Sync failed, will try again later')};
+drvRender();
 applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();
+if(DRV.on)setTimeout(cloudSync,1500);
 })();
 </script>
 </body>
