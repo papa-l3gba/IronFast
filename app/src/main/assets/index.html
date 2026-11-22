@@ -163,7 +163,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="card" id="c-level"><label id="l-first">Level</label><div class="row"><button class="step" data-k="first" data-d="-1">−</button><div class="val" id="v-level">1</div><button class="step" data-k="first" data-d="1">+</button></div><div class="hint" id="h-level"></div></div>
     <div class="card" id="c-sets"><label>Sets</label><div class="row"><button class="step" data-k="sets" data-d="-1">−</button><div class="val" id="v-sets">4</div><button class="step" data-k="sets" data-d="1">+</button></div><div class="hint">per workout</div></div>
     <div class="card"><label>Rest</label><div class="row"><button class="step" data-k="rest" data-d="-5">−</button><div class="val"><span id="v-rest">45</span><small>s</small></div><button class="step" data-k="rest" data-d="5">+</button></div><div class="hint">between sets</div></div>
-    <div class="card" id="c-kg"><label>Lb</label><div class="row"><button class="step" data-k="kg" data-d="-1">−</button><div class="val" id="v-kg">20</div><button class="step" data-k="kg" data-d="1">+</button></div></div>
+    <div class="card" id="c-kg"><label>Lbs</label><div class="row"><button class="step" data-k="kg" data-d="-1">−</button><div class="val" id="v-kg">20</div><button class="step" data-k="kg" data-d="1">+</button></div></div>
   </div>
 
   <div class="card opt hide" id="dbOpt"><label>Dumbbells</label><div class="seg"><button class="mini" data-one="0">2 · both arms</button><button class="mini" data-one="1">1 · each arm</button></div></div>
@@ -199,7 +199,7 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="leg">less <i style="background:#0f0f13"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--acc)"></i> more</div>
   </div>
   <div class="cal">
-    <div class="calh"><strong>Weekly progress</strong><div class="seg" id="chMode"><button class="mini" data-c="reps">Reps</button><button class="mini" data-c="kg">Lb</button></div></div>
+    <div class="calh"><strong>Weekly progress</strong><div class="seg" id="chMode"><button class="mini" data-c="reps">Reps</button><button class="mini" data-c="kg">Lbs</button></div></div>
     <div class="chart" id="chart"></div>
   </div>
   <div class="cal" id="remCard">
@@ -246,7 +246,7 @@ function clk(){var n=Date.now();return n-st.pms-(st.paused?n-st.pAt:0)}
 function setPaused(p){if(p===st.paused)return;if(p)st.pAt=Date.now();else st.pms+=Date.now()-st.pAt;st.paused=p}
 function armTxt(a){return a==='L'?' · left arm':a==='R'?' · right arm':''}
 function fmtKg(k){return String(Math.round(k*10)/10)}
-function kgTxt(){return ex==='push'?'':' · '+fmtKg(S.kg)+' lb'}
+function kgTxt(){return ex==='push'?'':' · '+fmtKg(S.kg)+' lbs'}
 function repTxt(){return reps()+' reps'+(oneArm()?' per arm':'')+kgTxt()}
 // Tell the app when the current countdown ends, so it can alert from the background.
 function syncAlert(){try{if(window.Android&&Android.setAlert){
@@ -294,7 +294,7 @@ function renderSettings(){
   $('v-level').textContent=ex==='push'?S.level:S.reps;$('v-kg').textContent=ex==='push'?'':fmtKg(S.kg);
   $('grid').classList.toggle('g4',ex!=='push');$('c-kg').style.display=ex==='push'?'none':'';$('v-sets').textContent=S.sets;$('v-rest').textContent=S.rest;
   $('h-level').textContent=reps()+' reps / set';
-  $('badge').textContent=ex==='push'?'Level '+S.level+' · '+S.sets+' × '+reps():S.sets+' × '+reps()+(oneArm()?' /arm':'')+' · '+fmtKg(S.kg)+' lb';
+  $('badge').textContent=ex==='push'?'Level '+S.level+' · '+S.sets+' × '+reps():S.sets+' × '+reps()+(oneArm()?' /arm':'')+' · '+fmtKg(S.kg)+' lbs';
   var ob=$('dbOpt').querySelectorAll('[data-one]');for(var i=0;i<ob.length;i++)ob[i].classList.toggle('pri',+ob[i].getAttribute('data-one')===(S.one||0));
   try{localStorage.setItem(EX[ex].sk,JSON.stringify(S))}catch(e){}
   renderDots();
@@ -437,7 +437,7 @@ function logSet(n,t,L,R){var k=dkey(new Date()),p=recs(LOG);var e=LOG[k]||(LOG[k
   // Personal records: only once there is an earlier record to beat.
   var u=EX[ex].unit,m=[];
   if(p.set>0&&n>p.set)m.push(['Best set',n,u]);
-  if(ex!=='push'&&p.kg>0&&S.kg>p.kg)m.push(['Heaviest',fmtKg(S.kg),'lb']);
+  if(ex!=='push'&&p.kg>0&&S.kg>p.kg)m.push(['Heaviest',fmtKg(S.kg),'lbs']);
   if(p.day>0&&e.r>p.day&&e.r-n<=p.day)m.push(['Best day',e.r,u]);
   if(m.length)celebrate(m)}
 var vm=new Date();vm.setDate(1);var selK=dkey(new Date());
@@ -451,7 +451,7 @@ function renderStats(){
   while(LOG[dkey(d)]&&LOG[dkey(d)].r>0){streak++;d.setDate(d.getDate()-1)}
   $('t-today').textContent=(LOG[tk]&&LOG[tk].r)||0;$('t-total').textContent=total;$('t-month').textContent=mon;
   $('t-streak').textContent=streak;$('t-best').textContent=best;$('t-days').textContent=keys.length;
-  var rc=recs(LOG);$('t-bset').textContent=rc.set;if(ex==='push'){$('t-x').textContent=rc.week;$('t-xl').textContent='Best week'}else{$('t-x').textContent=rc.kg?fmtKg(rc.kg)+' lb':'0';$('t-xl').textContent='Heaviest'}
+  var rc=recs(LOG);$('t-bset').textContent=rc.set;if(ex==='push'){$('t-x').textContent=rc.week;$('t-xl').textContent='Best week'}else{$('t-x').textContent=rc.kg?fmtKg(rc.kg)+' lbs':'0';$('t-xl').textContent='Heaviest'}
   renderChart();
   $('mname').textContent=vm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   var first=(new Date(vm.getFullYear(),vm.getMonth(),1).getDay()+6)%7,dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate(),g=$('days');g.innerHTML='';
@@ -471,7 +471,7 @@ function renderDetail(){
     $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)delete LOG[selK];else{var o=s?copyDay(s):{t:0};o.r=r;o.s=n||1;if(!s||s.r!==r){delete o.L;delete o.R}if(o.b)o.b=Math.min(o.b,r);if(typeof o.v==='number'&&s&&s.r!==r&&s.r)o.v=Math.round(o.v*r/s.r);LOG[selK]=o}saveLog();editing=false;renderStats()};
     $('e-cancel').onclick=function(){editing=false;renderDetail()};
   }else{
-    var arms=(has&&typeof s.L==='number'?' · left '+s.L+' / right '+s.R:'')+(has&&s.w?' · up to '+fmtKg(s.w)+' lb':'')+(has&&s.b?' · best set '+s.b:'');
+    var arms=(has&&typeof s.L==='number'?' · left '+s.L+' / right '+s.R:'')+(has&&s.w?' · up to '+fmtKg(s.w)+' lbs':'')+(has&&s.b?' · best set '+s.b:'');
     d.innerHTML='<b>'+dt+'</b><br>'+(has?s.r+' '+E.unit+' · '+s.s+' sets'+arms+(s.t?' · '+fmt(s.t)+' active':''):'no '+E.name.toLowerCase()+' this day')+'<div class="eb"><button class="mini" id="e-edit">'+(has?'Edit':'Add')+'</button>'+(has?'<button class="mini del" id="e-del">'+(delArm?'Tap again to delete':'Delete')+'</button>':'')+'</div>';
     $('e-edit').onclick=function(){editing=true;delArm=false;renderDetail()};
     if(has)$('e-del').onclick=function(){if(!delArm){delArm=true;renderDetail();return}delete LOG[selK];delArm=false;saveLog();renderStats()};
@@ -504,8 +504,8 @@ function renderChart(){
 $('chMode').addEventListener('click',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;chMode=c;renderChart()});
 // ---- auto progression
 function nextStep(){if(ex==='push')return S.level<LIM.level[1]?{level:S.level+1,txt:'Level '+(S.level+1)+' · '+S.sets+' × '+(5+S.level*2)}:null;
-  if(S.reps<12)return{reps:S.reps+1,txt:S.sets+' × '+(S.reps+1)+' at '+fmtKg(S.kg)+' lb'};
-  var k=Math.round((S.kg+(EX[ex].ks||1))*10)/10;return{reps:8,kg:k,txt:S.sets+' × 8 at '+fmtKg(k)+' lb'}}
+  if(S.reps<12)return{reps:S.reps+1,txt:S.sets+' × '+(S.reps+1)+' at '+fmtKg(S.kg)+' lbs'};
+  var k=Math.round((S.kg+(EX[ex].ks||1))*10)/10;return{reps:8,kg:k,txt:S.sets+' × 8 at '+fmtKg(k)+' lbs'}}
 var SUG=null;
 function showSugg(){if(st.ph!=='done')return;SUG=nextStep();if(!SUG)return;$('sugg-t').innerHTML='💪 You hit every set! Ready for more?<br>Next time: <b>'+SUG.txt+'</b>';$('sugg').classList.remove('hide')}
 function hideSugg(){SUG=null;$('sugg').classList.add('hide')}
