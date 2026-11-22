@@ -6,8 +6,8 @@ android {
         applicationId "com.ludwig.pushup"
         minSdk 24
         targetSdk 34
-        versionCode 19
-        versionName "4.4"
+        versionCode 21
+        versionName "4.6"
     }
     // Permanent release key. It lives OUTSIDE this folder (~/PumpItUp-keys) so it never goes to GitHub.
     def keyProps = new Properties()
