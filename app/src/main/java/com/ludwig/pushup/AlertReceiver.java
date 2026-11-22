@@ -79,6 +79,7 @@ public class AlertReceiver extends BroadcastReceiver {
         boolean shown = Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled();
         nm.notify(NOTIF_ID, b.build());
         WorkoutService.refresh();
+        if ("Rest over".equals(title)) Chime.play(c);
         // Still buzz if notifications are turned off for the app.
         if (!shown) {
             try {

@@ -65,6 +65,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void ding() { Chime.play(MainActivity.this); }
+
+        @JavascriptInterface
         public void stats(String json) {
             ReminderReceiver.prefs(MainActivity.this).edit().putString("stats", json).apply();
             WidgetProvider.updateAll(MainActivity.this);

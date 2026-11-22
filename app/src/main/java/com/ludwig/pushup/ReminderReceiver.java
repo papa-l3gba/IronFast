@@ -53,12 +53,30 @@ public class ReminderReceiver extends BroadcastReceiver {
         String today = WidgetProvider.day(0), yesterday = WidgetProvider.day(-1);
         String last = "";
         int streak = 0;
+        String todo = null; // today's planned exercises not done yet, when a weekly plan is set
         try {
             JSONObject s = new JSONObject(prefs(c).getString("stats", "{}"));
             last = s.optString("last", "");
             streak = s.optInt("streak", 0);
+            org.json.JSONArray plan = s.optJSONArray("plan");
+            if (plan != null && plan.length() == 7) {
+                int wd = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7; // Monday = 0
+                org.json.JSONArray p = plan.optJSONArray(wd);
+                if (p == null || p.length() == 0) return; // rest day
+                JSONObject day = s.optJSONObject("day");
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < p.length(); i++) {
+                    String x = p.optString(i);
+                    boolean done = today.equals(last) && day != null && day.optInt(x) > 0;
+                    if (done) continue;
+                    if (sb.length() > 0) sb.append(" + ");
+                    sb.append("bench".equals(x) ? "Bench press" : "db".equals(x) ? "Dumbbell" : "Push-ups");
+                }
+                if (sb.length() == 0) return; // today's plan already done
+                todo = sb.toString();
+            }
         } catch (Exception ignored) { }
-        if (today.equals(last)) return; // already trained today
+        if (todo == null && today.equals(last)) return; // already trained today
 
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
@@ -69,7 +87,8 @@ public class ReminderReceiver extends BroadcastReceiver {
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         PendingIntent pi = PendingIntent.getActivity(c, 22, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        String text = yesterday.equals(last) && streak > 0
+        String text = todo != null ? "Today's plan: " + todo
+                : yesterday.equals(last) && streak > 0
                 ? "Keep your " + streak + "-day streak going!"
                 : "A few sets today? Push-ups, bench press or dumbbells.";
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
