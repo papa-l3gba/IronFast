@@ -105,6 +105,8 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .tab{flex:1 0 auto;min-width:96px;padding:0 12px;white-space:nowrap;height:40px;border-radius:14px;border:1px solid #23232a;background:#101014;color:var(--dim);font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer}
 .tab.on{background:var(--tc);border-color:var(--tc);color:#000}
 .tabs.lock .tab{pointer-events:none}.tabs.lock .tab:not(.on){opacity:.3}
+.slot{position:relative}
+.slot .opt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px}
 .opt.hide{display:none}
 .opt.lock{opacity:.35}.opt.lock button{pointer-events:none}
@@ -170,7 +172,12 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .hr .ht{flex:1;min-width:0;font-size:13px;color:var(--dim);line-height:1.35}
 .hr .ht b{display:block;color:var(--txt);font-size:14px}
 .hr .mini{padding:7px 12px;font-size:12px}
-.stc{display:inline-flex;align-items:center;gap:5px;color:#2ee6a6;font-weight:700;font-variant-numeric:tabular-nums}
+.stc .sh{font-style:normal;display:inline-block}
+.stc .sh.pulse{animation:stp .6s ease-out}
+@keyframes stp{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.45) rotate(-14deg)}60%{transform:scale(.95) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.stc.glow2{animation:stg .9s ease-out}
+@keyframes stg{0%{text-shadow:0 0 0 #2ee6a6}30%{text-shadow:0 0 14px #2ee6a6}100%{text-shadow:0 0 0 transparent}}
+.stc{cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:#2ee6a6;font-weight:700;font-variant-numeric:tabular-nums}
 .stc .lv,.hcs .lv{width:7px;height:7px;border-radius:50%;background:#2ee6a6;box-shadow:0 0 8px #2ee6a6;animation:breathe 1.6s ease-in-out infinite}
 .hcs{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 6px}
 .hcs b{font-size:40px;font-weight:800;color:#2ee6a6;font-variant-numeric:tabular-nums}
@@ -185,6 +192,39 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 .bwr b{color:var(--txt)}
 .bwr button{background:none;border:0;color:#ff6b7a;font-size:13px;font-weight:700;cursor:pointer}
 .rem input[type=number]{width:110px}
+
+/* ---- modern polish (v17) ---- */
+:root{--card:#0c0c10;--line:rgba(255,255,255,.06)}
+html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{gap:9px}
+.card,.cal,.tile{background:linear-gradient(180deg,#111117 0%,#0a0a0d 100%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.grid{gap:8px}
+.grid .card{padding:7px 4px 8px;border-radius:22px}
+.grid .val{font-size:24px;line-height:1.15}
+.grid .step{width:34px;height:34px;border-radius:12px;font-size:20px}
+.card label{font-size:10px;letter-spacing:.2em}
+.step{background:#15151c;border:1px solid rgba(255,255,255,.07);transition:transform .12s,background .2s}
+.step:active{background:var(--accg)}
+.tab{border-radius:16px;border:1px solid rgba(255,255,255,.07);background:#0f0f14;transition:background .35s,color .35s,box-shadow .35s,border-color .35s}
+.tab.on{box-shadow:0 6px 22px -6px var(--tc)}
+.badge{background:#0f0f14;border-color:rgba(255,255,255,.08)}
+.ibtn{border-radius:16px;background:#0f0f14;border-color:rgba(255,255,255,.08)}
+.stage{margin:2px auto 0}
+.track{stroke:#16161c;stroke-width:12}
+.prog{stroke-width:12;transition:stroke .45s}
+.glow{inset:7%;transition:background .45s}
+.big{font-size:104px;letter-spacing:-.045em}
+.phase{letter-spacing:.34em}
+.total{margin-top:-2px}
+.tn b{font-size:30px;letter-spacing:-.02em}
+.btn{height:62px;border-radius:24px;letter-spacing:.14em;transition:transform .12s,background .45s,box-shadow .45s}
+.go{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 80%,#fff) 0%,var(--acc) 55%);box-shadow:0 10px 30px -8px var(--acc),0 0 0 1px rgba(255,255,255,.08) inset}
+.sec{background:#111117;border:1px solid rgba(255,255,255,.08)}
+.slot .opt{border-radius:20px}
+.stage.swap{animation:swap .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{0%{transform:scale(.92);opacity:.35}100%{transform:scale(1);opacity:1}}
+.grid.swap,.total.swap{animation:fadeUp .4s ease-out}
+@keyframes fadeUp{0%{transform:translateY(6px);opacity:.3}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -205,7 +245,10 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     </div>
   </div>
 
+  <div class="slot">
   <div class="timers" id="timers" style="visibility:hidden"><div><b id="tm-set">0:00</b><span id="tm-lbl">Set</span></div><div><b id="tm-all">0:00</b><span>Workout</span></div></div>
+  <div class="card opt hide" id="dbOpt"><label>Dumbbells</label><div class="seg"><button class="mini" data-one="0">2 · both arms</button><button class="mini" data-one="1">1 · each arm</button></div></div>
+  </div>
   <div class="dots" id="dots"></div>
 
   <div class="total" id="total"><div class="tn"><b id="tt-n">0</b> <span id="tt-u">push-ups made</span></div></div>
@@ -217,7 +260,6 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
     <div class="card" id="c-kg"><label>Lbs</label><div class="row"><button class="step" data-k="kg" data-d="-1">−</button><div class="val" id="v-kg">20</div><button class="step" data-k="kg" data-d="1">+</button></div></div>
   </div>
 
-  <div class="card opt hide" id="dbOpt"><label>Dumbbells</label><div class="seg"><button class="mini" data-one="0">2 · both arms</button><button class="mini" data-one="1">1 · each arm</button></div></div>
 
   <div class="card sugg hide" id="sugg"><div id="sugg-t"></div><div class="eb" style="margin-top:8px"><button class="mini pri" id="sugg-y">Yes, level up</button><button class="mini" id="sugg-n">No thanks</button></div></div>
 
@@ -378,8 +420,9 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function color(c){$('stage').style.setProperty('--c',c);$('man').style.setProperty('--c',c)}
 function setProg(f){$('prog').style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,f)))}
 function fmt(x){x=Math.max(0,Math.round(x));var m=Math.floor(x/60),r=x%60;return m+':'+(r<10?'0':'')+r}
+function dbOptOn(){return ex==='db'&&(st.ph==='idle'||st.ph==='done')}
 function updTimers(){
-  var run=st.ph!=='idle';$('timers').style.visibility=run?'visible':'hidden';if(!run)return;
+  var run=st.ph!=='idle',sh=run&&!dbOptOn();$('timers').style.visibility=sh?'visible':'hidden';$('dbOpt').classList.toggle('hide',!dbOptOn());if(!run)return;
   var a=fmt(st.setT),b=fmt(st.wt),l=st.ph==='work'?'Set '+st.set:'Last set';
   if($('tm-set').textContent!==a)$('tm-set').textContent=a;
   if($('tm-all').textContent!==b)$('tm-all').textContent=b;
@@ -390,10 +433,11 @@ function pop(){var b=$('big');b.classList.add('pop');setTimeout(function(){b.cla
 function applyTheme(){
   var E=EX[ex],r=document.documentElement.style;
   r.setProperty('--acc',E.acc);r.setProperty('--accg',E.g);r.setProperty('--l1',E.l1);r.setProperty('--l2',E.l2);
+  if(applyTheme.last&&applyTheme.last!==ex)['stage','grid','total'].forEach(function(id){var e=$(id);e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap')});applyTheme.last=ex;
   document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.x===ex)});
   var on=document.querySelector('#tabs .tab.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
   $('l-first').textContent=ex==='push'?'Level':'Reps';
-  $('dbOpt').classList.toggle('hide',ex!=='db');
+  $('dbOpt').classList.toggle('hide',!dbOptOn());
   $('tt-u').textContent=E.made;
 }
 function renderSettings(){
@@ -458,7 +502,7 @@ function startRest(){
 }
 function finish(){
   try{if(window.Android&&Android.hcWorkout){var tEnd=Date.now();Android.hcWorkout(JSON.stringify({ex:ex,name:EX[ex].name,start:Math.round(tEnd-(st.wt||0)*1000),end:tEnd,reps:st.sum,sets:S.sets,lbs:isW()?S.kg:0,lbsTxt:fmtKg(S.kg||0)}))}}catch(e){}
-  st.ph='done';autoBackup();if(st.hit)setTimeout(showSugg,900);color(EX[ex].acc);$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+(S.sets===1?' set · ':' sets · ')+st.sum+' '+EX[ex].unit;setProg(1);
+  st.ph='done';autoBackup();workoutRecord();if(st.hit)setTimeout(showSugg,900);color(EX[ex].acc);$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+(S.sets===1?' set · ':' sets · ')+st.sum+' '+EX[ex].unit;setProg(1);
   beep(660,.2);setTimeout(function(){beep(880,.2)},180);setTimeout(function(){beep(1100,.4)},360);vib([100,60,100,60,200]);
   cancelAnimationFrame(st.raf);ui();renderDots();updTimers();
 }
@@ -483,7 +527,7 @@ function tick(){step();st.raf=requestAnimationFrame(tick)}
 
 function running(){return st.ph!=='idle'&&st.ph!=='done'}
 var fitT=0;function fitStage(){var st=$('stage'),app=$('app');if(!st||!app||app.offsetParent===null&&getComputedStyle(app).display==='none')return;
-  st.style.width='160px';app.style.minHeight='0';var other=app.scrollHeight-st.offsetHeight;app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-36,420);
+  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-24,440);
   var w=Math.max(150,Math.min(max,avail));st.style.width=w+'px';st.style.setProperty('--k',Math.min(1,w/320).toFixed(3));}
 window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitStage,30)}
 window.addEventListener('resize',fitSoon);
@@ -500,7 +544,7 @@ function ui(){fitSoon();
 }
 $('main').addEventListener('click',function(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  if(st.ph==='idle'||st.ph==='done'){try{window.Android&&Android.askNotify&&Android.askNotify()}catch(e){}hideSugg();st.hit=true;st.set=1;st.sum=0;st.wt=0;st.setT=0;st.paused=false;st.pms=0;st.arm=oneArm()?'L':'';st.ws=clk();startGetReady();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
+  if(st.ph==='idle'||st.ph==='done'){try{window.Android&&Android.askNotify&&Android.askNotify()}catch(e){}hideSugg();st.hit=true;st.set=1;st.sum=0;st.rp=recs(LOG);st.rb=0;st.wt=0;st.setT=0;st.paused=false;st.pms=0;st.arm=oneArm()?'L':'';st.ws=clk();startGetReady();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(tick)}
   else if(st.ph==='ready'){startWork()}
   else if(st.ph==='work'){
     setPaused(false);
@@ -558,12 +602,12 @@ function recs(L){var o={set:0,day:0,kg:0,week:0},wk={};for(var k in L){var d=L[k
 function logSet(n,t,L,R){var k=dkey(new Date()),p=recs(LOG);var e=LOG[k]||(LOG[k]={r:0,s:0});e.m=Date.now();e.r+=n;e.s++;e.t=(e.t||0)+Math.round(t||0);if(L!==null&&L!==undefined){e.L=(e.L||0)+L;e.R=(e.R||0)+R}
   e.b=Math.max(e.b||0,n);if(isW()){e.w=Math.max(e.w||0,S.kg);e.v=(e.v||0)+Math.round(n*S.kg)}
   saveLog();
-  // Personal records: only once there is an earlier record to beat.
-  var u=EX[ex].unit,m=[];
-  if(p.set>0&&n>p.set)m.push(['Best set',n,u]);
-  if(isW()&&p.kg>0&&S.kg>p.kg)m.push(['Heaviest',fmtKg(S.kg),'lbs']);
-  if(p.day>0&&e.r>p.day&&e.r-n<=p.day)m.push(['Best day',e.r,u]);
-  if(m.length)celebrate(m)}
+  st.rb=Math.max(st.rb||0,n)}
+// Record pop-up: only at the end of a finished workout, when a set had more reps than ever before (or heavier weight).
+function workoutRecord(){var p=st.rp;st.rp=null;if(!p)return;var u=EX[ex].unit,m=[];
+  if(p.set>0&&st.rb>p.set)m.push(['Best set',st.rb,u]);
+  if(isW()&&p.kg>0&&S.kg>p.kg&&st.rb>0)m.push(['Heaviest',fmtKg(S.kg),'lbs']);
+  if(m.length)setTimeout(function(){celebrate(m)},700)}
 var vm=new Date();vm.setDate(1);var selK=dkey(new Date());
 function lvl(r){return r>=100?3:r>=50?2:r>0?1:0}
 function renderStats(){
@@ -696,9 +740,10 @@ function renderToday(){fitSoon();
     if(!p.length)el.innerHTML='Today: rest day 😌';
     else{var h='Today:';p.forEach(function(x){var e=LOGS[x][tk],ok=e&&e.r>0;h+='<span class="pc'+(ok?' ok':'')+'" data-x="'+x+'" style="--pc:'+EX[x].acc+'"><i></i>'+EX[x].name+(ok?' ✓':'')+'</span>'});
       if(p.every(function(x){var e=LOGS[x][tk];return e&&e.r>0}))h+='<span>All done 🎉</span>';el.innerHTML=h}}
-  if(STEPS>=0)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">'+(HCST&&HCST.act&&HCST.sensor?'<i class="lv"></i>':'')+'👟 <span id="stepN">'+STEPS.toLocaleString()+'</span></span>');
+  if(STEPS>=0)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">'+(HCST&&HCST.act&&HCST.sensor?'<i class="lv"></i>':'')+'<i class="sh" id="stepSh">👟</i> <span id="stepN">'+Math.round(stepShown>=0?stepShown:STEPS).toLocaleString()+'</span></span>');
+  else if(hasHC)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">👟 <u>Steps</u></span>');
 }
-$('todayPlan').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-x]');
+$('todayPlan').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#stepChip')){openHealth();return}var t=e.target.closest&&e.target.closest('[data-x]');
   if(t){setEx(t.getAttribute('data-x'));return}
   if(e.target.id==='planLnk'){$('histBtn').click();setTimeout(function(){$('planCard').scrollIntoView({behavior:'smooth'})},50)}});
 function renderPlan(){
@@ -836,10 +881,13 @@ window.__hc=function(kind,p){try{
     if(d.live>=0)STEPS=d.live;else if(d.steps&&d.steps[tk]!=null)STEPS=d.steps[tk];
     hcMergeWeight(d.weight);HCD&&(HCD.err=d.err||'')}
   else if(kind==='wrote'){toastMini('Saved to Samsung Health ✓')}
-  renderHC();renderToday()}catch(e){}};
+  renderHC();renderToday();if(STEPS>=0)stepTo(STEPS)}catch(e){}};
 window.__steps=function(n){STEPS=n;if(HCD&&HCD.steps&&HCD.day===dkey(new Date()))HCD.steps[HCD.day]=Math.max(HCD.steps[HCD.day]||0,n);
-  var a=document.getElementById('stepN');if(a)a.textContent=n.toLocaleString();else renderToday();
-  var b=document.getElementById('hcStepN');if(b)b.textContent=n.toLocaleString()};
+  if(!document.getElementById('stepN'))renderToday();stepTo(n)};
+var stepShown=-1,stepRaf=0;
+function stepTo(n){var from=stepShown>=0?stepShown:n,t0=0,dur=Math.min(1200,300+Math.abs(n-from)*40);if(stepShown>=0&&n>stepShown){var sh=document.getElementById('stepSh');if(sh){sh.classList.remove('pulse');void sh.offsetWidth;sh.classList.add('pulse')}var c=document.getElementById('stepChip');if(c){c.classList.remove('glow2');void c.offsetWidth;c.classList.add('glow2')}}
+  cancelAnimationFrame(stepRaf);t0=performance.now();(function f(){var k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,3);stepShown=from+(n-from)*e;var v=Math.round(stepShown).toLocaleString();
+    var a=document.getElementById('stepN');if(a&&a.textContent!==v)a.textContent=v;var b=document.getElementById('hcStepN');if(b&&b.textContent!==v)b.textContent=v;if(k<1)stepRaf=requestAnimationFrame(f);else stepShown=n})()}
 function toastMini(t){var e=$('hcNow');if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=''},4000)}
 function renderHC(){if(!hasHC)return;var b=$('hcBody'),st=HCST||{};
   if(!st.sup){b.innerHTML='<div class="detail">Samsung Health sync needs Android 14 or newer.</div>';return}
@@ -862,6 +910,7 @@ function hcChart(){var d=HCD&&HCD.steps;if(!d)return '';var t=new Date(),ks=[];f
   ks.forEach(function(k,i){var hh=v[i]/mx*92,x=i*bw+3;s+='<rect x="'+x.toFixed(1)+'" y="'+(100-hh).toFixed(1)+'" width="'+(bw-6).toFixed(1)+'" height="'+Math.max(hh,1.5).toFixed(1)+'" rx="3" fill="#2ee6a6" opacity="'+(k===tk?1:.45)+'"/>';
     if(i%2===0||k===tk)s+='<text x="'+(x+(bw-6)/2).toFixed(1)+'" y="114" fill="#7d7d88" font-size="8" text-anchor="middle">'+new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'narrow'})+'</text>'});
   s+='<text x="298" y="9" fill="#7d7d88" font-size="8" text-anchor="end">'+Math.round(mx).toLocaleString()+'</text></svg>';return s}
+function openHealth(){$('histBtn').click();setTimeout(function(){$('hcCard').scrollIntoView({behavior:'smooth',block:'start'})},250)}
 $('hcCard').addEventListener('click',function(e){var id=e.target.id;
   if(id==='hcGo'){hcTried=true;Android.hcConnect()}else if(id==='hcSet')Android.hcSettings();else if(id==='hcRef'){Android.hcRefresh();vib(10)}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&hasHC){try{HCST=JSON.parse(Android.hcStatus())}catch(e){}renderHC()}});
