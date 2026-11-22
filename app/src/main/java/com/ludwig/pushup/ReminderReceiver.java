@@ -23,6 +23,15 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final int NOTIF_ID = 3;
     private static final int REQ = 21;
 
+    /** Display name for an exercise id; custom exercises carry their name in stats.names. */
+    static String name(JSONObject names, String x, boolean shortName) {
+        if ("push".equals(x)) return "Push-ups";
+        if ("bench".equals(x)) return shortName ? "Bench" : "Bench press";
+        if ("db".equals(x)) return "Dumbbell";
+        String n = names != null ? names.optString(x, "") : "";
+        return n.length() > 0 ? n : "Workout";
+    }
+
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static void schedule(Context c) {
@@ -64,13 +73,14 @@ public class ReminderReceiver extends BroadcastReceiver {
                 org.json.JSONArray p = plan.optJSONArray(wd);
                 if (p == null || p.length() == 0) return; // rest day
                 JSONObject day = s.optJSONObject("day");
+                JSONObject names = s.optJSONObject("names");
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < p.length(); i++) {
                     String x = p.optString(i);
                     boolean done = today.equals(last) && day != null && day.optInt(x) > 0;
                     if (done) continue;
                     if (sb.length() > 0) sb.append(" + ");
-                    sb.append("bench".equals(x) ? "Bench press" : "db".equals(x) ? "Dumbbell" : "Push-ups");
+                    sb.append(name(names, x, false));
                 }
                 if (sb.length() == 0) return; // today's plan already done
                 todo = sb.toString();

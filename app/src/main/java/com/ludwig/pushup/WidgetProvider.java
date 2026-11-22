@@ -39,26 +39,32 @@ public class WidgetProvider extends AppWidgetProvider {
 
     static RemoteViews views(Context c) {
         String last = "";
-        int streak = 0, push = 0, bench = 0, db = 0;
+        int streak = 0, total = 0;
+        StringBuilder sb = new StringBuilder();
+        String today = day(0), yesterday = day(-1);
         try {
             JSONObject s = new JSONObject(ReminderReceiver.prefs(c).getString("stats", "{}"));
             last = s.optString("last", "");
             streak = s.optInt("streak", 0);
             JSONObject d = s.optJSONObject("day");
-            if (d != null) { push = d.optInt("push"); bench = d.optInt("bench"); db = d.optInt("db"); }
+            JSONObject names = s.optJSONObject("names");
+            if (d != null && today.equals(last)) {
+                java.util.Iterator<String> it = d.keys();
+                while (it.hasNext()) {
+                    String x = it.next();
+                    int n = d.optInt(x);
+                    if (n <= 0) continue;
+                    total += n;
+                    if (sb.length() > 0) sb.append(" · ");
+                    sb.append(ReminderReceiver.name(names, x, true)).append(' ').append(n);
+                }
+            }
         } catch (Exception ignored) { }
-        String today = day(0), yesterday = day(-1);
-        boolean isToday = today.equals(last);
-        if (!isToday) { push = 0; bench = 0; db = 0; }
-        if (!isToday && !yesterday.equals(last)) streak = 0; // streak broken
+        if (!today.equals(last) && !yesterday.equals(last)) streak = 0; // streak broken
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setTextViewText(R.id.w_total, String.valueOf(push + bench + db));
+        v.setTextViewText(R.id.w_total, String.valueOf(total));
         v.setTextViewText(R.id.w_streak, streak > 0 ? "🔥 " + streak + "-day streak" : "Start a streak today");
-        StringBuilder sb = new StringBuilder();
-        if (push > 0) sb.append("Push-ups ").append(push);
-        if (bench > 0) sb.append(sb.length() > 0 ? " · " : "").append("Bench ").append(bench);
-        if (db > 0) sb.append(sb.length() > 0 ? " · " : "").append("Dumbbell ").append(db);
         v.setTextViewText(R.id.w_break, sb.length() > 0 ? sb.toString() : "No reps yet today");
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);

@@ -7,3 +7,7 @@
 /app/build/
 /captures/
 *.zip
+# signing keys never go to GitHub
+*.jks
+*.keystore
+keystore.properties

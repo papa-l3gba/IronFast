@@ -6,10 +6,25 @@ android {
         applicationId "com.ludwig.pushup"
         minSdk 24
         targetSdk 34
-        versionCode 14
-        versionName "3.2"
+        versionCode 15
+        versionName "4.0"
     }
+    // Permanent release key. It lives OUTSIDE this folder (~/PumpItUp-keys) so it never goes to GitHub.
+    def keyProps = new Properties()
+    def keyFile = new File(System.getProperty("user.home"), "PumpItUp-keys/keystore.properties")
+    if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
     signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile new File(System.getProperty("user.home"), "PumpItUp-keys/" + keyProps["storeFile"])
+                storePassword keyProps["storePassword"]
+                keyAlias keyProps["keyAlias"]
+                keyPassword keyProps["keyPassword"]
+            }
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
         debug {
             enableV1Signing = true
             enableV2Signing = true
@@ -18,7 +33,7 @@ android {
     }
     buildTypes {
         debug { debuggable false; signingConfig signingConfigs.debug }
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        release { minifyEnabled false; signingConfig keyFile.exists() ? signingConfigs.release : signingConfigs.debug }
     }
     lint {
         checkReleaseBuilds false
