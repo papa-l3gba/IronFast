@@ -300,6 +300,44 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
 .cbr.picked button:not(.on){opacity:.3}
 .cb .tap{margin-top:12px;font-size:12px;color:var(--dim);letter-spacing:.1em;cursor:pointer;padding:4px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* ---- v19: true centering, line icons, livelier ring ---- */
+.center{gap:0}
+.center .phase{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;padding-left:.34em}
+.center .sub{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap}
+.center .man{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:30px}
+.big{padding-right:.045em}
+.cnt{gap:14px}
+.grid .card label,.tile span,.cbq{padding-left:.2em}
+.pg1{stop-color:color-mix(in srgb,var(--c,var(--acc)) 55%,#fff)}
+.pg2{stop-color:var(--c,var(--acc))}
+.prog{stroke:url(#pg);filter:drop-shadow(0 0 6px var(--c,var(--acc)))}
+.head{fill:#fff;opacity:0;filter:drop-shadow(0 0 6px var(--c,var(--acc))) drop-shadow(0 0 2px #fff);transition:opacity .25s}
+.orb{fill:none;stroke:var(--c,var(--acc));stroke-width:12;stroke-linecap:round;stroke-dasharray:70 464;opacity:0;transform-origin:100px 100px;transition:opacity .6s,stroke .45s}
+.orb.o2{stroke-width:5;stroke-dasharray:26 508;stroke:color-mix(in srgb,var(--c,var(--acc)) 50%,#fff)}
+.stage.idle .orb{opacity:.45;animation:orbit 7s linear infinite}
+.stage.idle .orb.o2{opacity:.35;animation:orbit 4.6s linear infinite reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.stage::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px solid var(--c,var(--acc));opacity:0;pointer-events:none}
+.stage.kick::after{animation:ring2 .9s cubic-bezier(.2,.7,.3,1)}
+@keyframes ring2{0%{opacity:.7;transform:scale(.96)}100%{opacity:0;transform:scale(1.13)}}
+.stage.kick .glow{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:.2}}
+.ico{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.ico svg{width:17px;height:17px}
+.gi{display:inline-grid;place-items:center}
+.gi svg{width:100%;height:100%}
+.cbr button{font-size:inherit;color:var(--fc)}
+.cbr button .gi{width:36px;height:36px}
+.cbr button b{color:var(--txt)}
+.cbr button.on{color:#000}.cbr button.on b{color:#000}
+.fp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 5px;border-radius:99px;font-size:11px;font-weight:700;color:var(--fc);background:color-mix(in srgb,var(--fc) 14%,transparent);border:1px solid color-mix(in srgb,var(--fc) 35%,transparent);vertical-align:middle;line-height:1.4}
+.fp svg{width:13px;height:13px}
+.d .fe{top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 6px var(--fc);filter:none}
+.fstrip span{color:var(--fc)}
+.fstrip span svg{width:20px;height:20px}
+.fe2 .mini{display:inline-flex;align-items:center;gap:5px}
+.fe2 .gi{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -311,7 +349,7 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
 
   <div class="stage" id="stage">
     <div class="glow"></div>
-    <svg class="ring" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="85"/><circle class="prog" id="prog" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"/></svg>
+    <svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="pg1"/><stop offset="1" class="pg2"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="85"/><circle class="orb" cx="100" cy="100" r="85"/><circle class="orb o2" cx="100" cy="100" r="85"/><circle class="prog" id="prog" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"/><circle class="head" id="head" cx="185" cy="100" r="6.5"/></svg>
     <div class="center">
       <div class="phase" id="phase">READY</div>
       <div class="cnt" id="cnt"><button class="adj" id="rm" aria-label="One less">−</button><div class="big" id="big">5</div><button class="adj" id="rp" aria-label="One more">+</button></div>
@@ -367,7 +405,7 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
     <div class="leg" id="leg"></div>
   </div>
   <div class="cal" id="feelCard">
-    <div class="calh"><strong><i class="ico">💬</i>How it felt</strong><span class="bwn" id="feelHint"></span></div>
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i>How it felt</strong><span class="bwn" id="feelHint"></span></div>
     <div id="feelBody"></div>
   </div>
   <div class="cal" id="hcCard">
@@ -394,24 +432,24 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
   <header><h1>SET<b>TINGS</b></h1><button class="ibtn" id="closeSet" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="sgrp">Training</div>
   <div class="cal" id="planCard">
-    <div class="calh"><strong><i class="ico">🗓️</i>Weekly plan</strong></div>
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></i>Weekly plan</strong></div>
     <div class="pre" id="presets"></div>
     <div id="planDays"></div>
   </div>
   <div class="sgrp" id="grpNotif">Notifications</div>
   <div class="cal" id="remCard">
-    <div class="calh"><strong><i class="ico">🔔</i>Daily reminder</strong></div>
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i>Daily reminder</strong></div>
     <div class="rem"><input type="time" id="remT" value="18:00"><button class="mini" data-r="off">Off</button><button class="mini" data-r="on">On</button></div>
     <div class="detail" id="remMsg"></div>
   </div>
   <div class="sgrp" id="grpBk">Backup &amp; sync</div>
   <div class="cal" id="drvCard">
-    <div class="calh"><strong><i class="ico">☁️</i>Google Drive sync</strong></div>
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 1.1-9.9A6 6 0 0 1 20.6 12 3.5 3.5 0 0 1 17.5 19z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></i>Google Drive sync</strong></div>
     <div class="detail" id="drvMsg" style="margin-top:0">Sign in to save every workout to your Google Drive right away and keep your phones in sync.</div>
     <div class="eb" id="drvBtns"></div>
   </div>
   <div class="cal" id="bk">
-    <div class="calh"><strong><i class="ico">💾</i>Backup file</strong></div>
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></i>Backup file</strong></div>
     <div class="eb" style="margin-top:0;flex-wrap:wrap"><button class="mini pri" id="bkNow">Back up now</button><button class="mini pri" id="bkDrive">Save to Drive</button><button class="mini" id="bkRes">Restore</button></div>
     <div class="detail" style="margin-top:10px">Auto backup</div>
     <div class="eb" style="margin-top:4px;flex-wrap:wrap" id="bkMode"><button class="mini" data-m="off">Off</button><button class="mini" data-m="workout">On</button></div>
@@ -431,7 +469,7 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
   <p id="cbM"></p>
   <div class="cbs" id="cbS"></div>
   <div id="cbAsk"><div class="cbq">How was it?</div>
-  <div class="cbr" id="cbR"><button data-f="3" style="--fc:#ff6b3d">🥵<b>Hard</b></button><button data-f="2" style="--fc:#ffd84f">💪<b>Normal</b></button><button data-f="1" style="--fc:#2ee6a6">😎<b>Easy</b></button></div></div>
+  <div class="cbr" id="cbR"><button data-f="3" style="--fc:#ff5a4e"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L17.2 10.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Hard</b></button><button data-f="2" style="--fc:#ffc53d"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L12 8.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Normal</b></button><button data-f="1" style="--fc:#2ee6a6"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L6.8 10.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Easy</b></button></div></div>
   <div class="tap" id="cbSkip">Skip</div>
 </div></div>
 <div id="toast" onclick="this.classList.remove('show')"></div>
@@ -513,7 +551,8 @@ function restDone(){try{if(window.Android&&Android.ding){Android.ding();return}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 function color(c){$('stage').style.setProperty('--c',c);$('man').style.setProperty('--c',c)}
-function setProg(f){$('prog').style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,f)))}
+function setProg(f){f=Math.max(0,Math.min(1,f));$('prog').style.strokeDashoffset=C*(1-f);var h=$('head'),a=f*2*Math.PI;h.setAttribute('cx',(100+85*Math.cos(a)).toFixed(2));h.setAttribute('cy',(100+85*Math.sin(a)).toFixed(2));h.style.opacity=f>0.004&&f<0.996?1:0}
+function kick(){var s=$('stage');s.classList.remove('kick');void s.offsetWidth;s.classList.add('kick')}
 function fmt(x){x=Math.max(0,Math.round(x));var m=Math.floor(x/60),r=x%60;return m+':'+(r<10?'0':'')+r}
 function dbOptOn(){return ex==='db'&&(st.ph==='idle'||st.ph==='done')}
 function updTimers(){
@@ -587,18 +626,18 @@ function startWork(at){
   st.ps=at||clk();if(st.arm!=='R'){st.ss=st.ps;st.setT=0}
   st.ph='work';st.t=0;color(EX[ex].acc);
   $('phase').textContent='SET '+st.set+' / '+S.sets+(st.arm==='L'?' · LEFT':st.arm==='R'?' · RIGHT':'');
-  st.got=reps();$('sub').textContent=(st.arm==='L'?'left arm · ':st.arm==='R'?'right arm · ':'reps done · ')+'adjust with − / +';$('big').textContent=st.got;beep(880,.25);vib(40);renderDots();ui();
+  kick();st.got=reps();$('sub').textContent=(st.arm==='L'?'left arm · ':st.arm==='R'?'right arm · ':'reps done · ')+'adjust with − / +';$('big').textContent=st.got;beep(880,.25);vib(40);renderDots();ui();
 }
 function startSwitch(){
   $('phase').textContent='SWITCH ARM';$('sub').textContent='right arm in';$('big').textContent=5;color('#31e6ff');beep(700,.2);vib(40);begin('ready',5);
 }
 function startRest(){
   st.arm=oneArm()?'L':'';
-  $('phase').textContent='REST';$('sub').textContent='next: set '+st.set+' · '+repTxt();$('big').textContent=S.rest;color('#ff4fd8');$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);begin('rest',S.rest);
+  $('phase').textContent='REST';$('sub').textContent='next: set '+st.set+' · '+repTxt();$('big').textContent=S.rest;color('#ff4fd8');kick();$('man').style.setProperty('--y','-14px');beep(520,.3);vib([60,40,60]);begin('rest',S.rest);
 }
 function finish(){
   try{if(window.Android&&Android.hcWorkout){var tEnd=Date.now();Android.hcWorkout(JSON.stringify({ex:ex,name:EX[ex].name,start:Math.round(tEnd-(st.wt||0)*1000),end:tEnd,reps:st.sum,sets:S.sets,lbs:isW()?S.kg:0,lbsTxt:fmtKg(S.kg||0)}))}}catch(e){}
-  st.ph='done';autoBackup();st.fx=ex;setTimeout(showCeleb,350);color(EX[ex].acc);$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';$('sub').textContent=S.sets+(S.sets===1?' set · ':' sets · ')+st.sum+' '+EX[ex].unit;setProg(1);
+  st.ph='done';autoBackup();st.fx=ex;setTimeout(showCeleb,350);color(EX[ex].acc);$('phase').textContent='WORKOUT DONE';$('big').textContent='✓';kick();$('sub').textContent=S.sets+(S.sets===1?' set · ':' sets · ')+st.sum+' '+EX[ex].unit;setProg(1);
   beep(660,.2);setTimeout(function(){beep(880,.2)},180);setTimeout(function(){beep(1100,.4)},360);vib([100,60,100,60,200]);
   cancelAnimationFrame(st.raf);ui();renderDots();updTimers();
 }
@@ -629,7 +668,7 @@ window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(f
 window.addEventListener('resize',fitSoon);
 try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id!=='stage'&&!(t.closest&&t.closest('#stage')))return fitSoon()}}).observe(document.getElementById('app'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true})}catch(e){}
 function ui(){fitSoon();
-  var run=running();
+  var run=running();$('stage').classList.toggle('idle',!run);
   $('c-level').classList.toggle('lock',run);$('c-sets').classList.toggle('lock',run);
   $('tabs').classList.toggle('lock',run);$('tabs2').classList.toggle('lock',run);$('dbOpt').classList.toggle('lock',run);
   $('cnt').classList.toggle('on',st.ph==='work');
@@ -724,7 +763,7 @@ function renderStats(){
   for(var n=1;n<=dim;n++){(function(n){
     // One shared calendar: each day is filled with the color of every exercise done that day.
     var k=mp+'-'+pad(n),c=document.createElement('div'),cs=doneOn(k).map(function(x){return EX[x].acc});
-    var fz=0;doneOn(k).forEach(function(x){fz=Math.max(fz,LOGS[x][k].f||0)});c.style.setProperty('--i',n);c.className='d'+(cs.length?' has':'')+(k===tk?' today':'')+(k===selK?' sel':'')+(k<tk&&missed(k)?' miss':'');c.textContent=n;if(FEEL[fz])c.insertAdjacentHTML('beforeend','<i class="fe">'+FEEL[fz][1]+'</i>');
+    var fz=0;doneOn(k).forEach(function(x){fz=Math.max(fz,LOGS[x][k].f||0)});c.style.setProperty('--i',n);c.className='d'+(cs.length?' has':'')+(k===tk?' today':'')+(k===selK?' sel':'')+(k<tk&&missed(k)?' miss':'');c.textContent=n;if(FEEL[fz])c.insertAdjacentHTML('beforeend','<i class="fe" style="--fc:'+FEEL[fz][2]+'"></i>');
     if(cs.length===1)c.style.background=cs[0];
     else if(cs.length>1){var gr=[],w=100/cs.length;cs.forEach(function(col,i){gr.push(col+' '+(i*w)+'% '+((i+1)*w)+'%')});c.style.background='linear-gradient(135deg,'+gr.join(',')+')'}
     c.addEventListener('click',function(){selK=k;editing=false;delArm=false;renderStats()});g.appendChild(c)})(n)}
@@ -732,14 +771,14 @@ function renderStats(){
   renderDetail();renderFeel();
 }
 function doneOn(k){return ORDER.filter(function(x){var e=LOGS[x][k];return e&&e.r>0})}
-function daySum(x,s){var E=EX[x];return s.r+' '+E.unit+' · '+s.s+' set'+(s.s===1?'':'s')+(typeof s.L==='number'?' · left '+s.L+' / right '+s.R:'')+(s.w?' · up to '+fmtKg(s.w)+' lbs':'')+(s.b?' · best set '+s.b:'')+(s.t?' · '+fmt(s.t)+' active':'')+(FEEL[s.f]?' · felt '+FEEL[s.f][0].toLowerCase()+' '+FEEL[s.f][1]:'')}
+function daySum(x,s){var E=EX[x];return s.r+' '+E.unit+' · '+s.s+' set'+(s.s===1?'':'s')+(typeof s.L==='number'?' · left '+s.L+' / right '+s.R:'')+(s.w?' · up to '+fmtKg(s.w)+' lbs':'')+(s.b?' · best set '+s.b:'')+(s.t?' · '+fmt(s.t)+' active':'')+(FEEL[s.f]?' '+feelPill(s.f):'')}
 var editing=false,delArm=false,edF=-1;
 function renderDetail(){
   var E=EX[ex],U=E.unit.charAt(0).toUpperCase()+E.unit.slice(1);
   var s=LOG[selK],has=!!(s&&s.r),dt=new Date(selK+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}),d=$('detail');
   if(editing){
     if(edF<0)edF=(s&&s.f)||0;
-    d.innerHTML='<b>'+dt+'</b><div class="ed"><label>'+U+'<input id="e-r" type="number" inputmode="numeric" min="0" value="'+((s&&s.r)||0)+'"></label><label>Sets<input id="e-s" type="number" inputmode="numeric" min="0" value="'+((s&&s.s)||0)+'"></label>'+(isW()?'<label>Lbs<input id="e-w" type="number" inputmode="decimal" min="0" step="0.5" value="'+((s&&s.w)||S.kg||0)+'"></label>':'')+'</div><div class="fe2" id="e-f">'+[0,1,2,3].map(function(f){return '<button class="mini'+(f===edF?' pri':'')+'" data-f="'+f+'">'+(f?FEEL[f][1]+' '+FEEL[f][0]:'No rating')+'</button>'}).join('')+'</div><div class="eb"><button class="mini pri" id="e-save">Save</button><button class="mini" id="e-cancel">Cancel</button>'+(has?'<button class="mini del" id="e-del2">Delete</button>':'')+'</div>';
+    d.innerHTML='<b>'+dt+'</b><div class="ed"><label>'+U+'<input id="e-r" type="number" inputmode="numeric" min="0" value="'+((s&&s.r)||0)+'"></label><label>Sets<input id="e-s" type="number" inputmode="numeric" min="0" value="'+((s&&s.s)||0)+'"></label>'+(isW()?'<label>Lbs<input id="e-w" type="number" inputmode="decimal" min="0" step="0.5" value="'+((s&&s.w)||S.kg||0)+'"></label>':'')+'</div><div class="fe2" id="e-f">'+[0,1,2,3].map(function(f){return '<button class="mini'+(f===edF?' pri':'')+'" data-f="'+f+'">'+(f?'<span class="gi" style="color:'+FEEL[f][2]+'">'+FEEL[f][1]+'</span>'+FEEL[f][0]:'No rating')+'</button>'}).join('')+'</div><div class="eb"><button class="mini pri" id="e-save">Save</button><button class="mini" id="e-cancel">Cancel</button>'+(has?'<button class="mini del" id="e-del2">Delete</button>':'')+'</div>';
     if(has)$('e-del2').onclick=function(){if(this.textContent==='Delete'){this.textContent='Tap again to delete';return}LOG[selK]={r:0,s:0,m:Date.now()};editing=false;saveLog();renderStats()};
     $('e-save').onclick=function(){var r=Math.max(0,parseInt($('e-r').value,10)||0),n=Math.max(0,parseInt($('e-s').value,10)||0);if(r===0)LOG[selK]={r:0,s:0,m:Date.now()};else{var o=s?copyDay(s):{t:0};o.r=r;o.s=n||1;if(!s||s.r!==r){delete o.L;delete o.R}if(o.b)o.b=Math.min(o.b,r);if(typeof o.v==='number'&&s&&s.r!==r&&s.r)o.v=Math.round(o.v*r/s.r);if(isW()&&$('e-w')){var wv=Math.max(0,parseFloat($('e-w').value)||0);if(wv!==(o.w||0)){o.w=wv;o.v=Math.round(o.r*wv)}}if(edF>0)o.f=edF;else delete o.f;o.m=Date.now();LOG[selK]=o}saveLog();editing=false;edF=-1;renderStats()};
     $('e-cancel').onclick=function(){editing=false;edF=-1;renderDetail()};
@@ -787,14 +826,14 @@ function nextStep(){if(ex==='push')return S.level<LIM.level[1]?{level:S.level+1,
   if(S.reps<12)return{reps:S.reps+1,txt:S.sets+' × '+(S.reps+1)+' at '+fmtKg(S.kg)+' lbs'};
   var k=Math.round((S.kg+(EX[ex].ks||1))*10)/10;return{reps:8,kg:k,txt:S.sets+' × 8 at '+fmtKg(k)+' lbs'}}
 var SUG=null;
-function showSugg(){if(st.ph!=='done')return;SUG=nextStep();if(!SUG)return;$('sugg-t').innerHTML='💪 You hit every set! Ready for more?<br>Next time: <b>'+SUG.txt+'</b>';$('sugg').classList.remove('hide')}
+function showSugg(){if(st.ph!=='done')return;SUG=nextStep();if(!SUG)return;$('sugg-t').innerHTML='You hit every set! Ready for more?<br>Next time: <b>'+SUG.txt+'</b>';$('sugg').classList.remove('hide')}
 function hideSugg(){SUG=null;$('sugg').classList.add('hide')}
 $('sugg-y').addEventListener('click',function(){if(SUG){for(var k in SUG)if(k!=='txt')S[k]=SUG[k];vib(20);beep(880,.15)}hideSugg();renderSettings()});
 $('sugg-n').addEventListener('click',hideSugg);
 // ---- records celebration
 var toastT=0;
 function celebrate(msg){
-  var t=$('toast'),h='<div class="rec"><div class="tro">🏆</div><h2>NEW RECORD</h2>';
+  var t=$('toast'),h='<div class="rec"><div class="tro"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#ffd84f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></div><h2>NEW RECORD</h2>';
   msg.forEach(function(r){h+='<div class="it"><span>'+r[0]+'</span><b>'+r[1]+'<small>'+r[2]+'</small></b></div>'});
   t.innerHTML=h+'<div class="tap">'+EX[ex].name+' · tap to close</div></div>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},5000);
   var cols=[EX[ex].acc,'#ffd84f','#31e6ff','#ffffff','#ff4fd8'];
@@ -929,7 +968,7 @@ function renderHist(){
   var rows=[];(hAll?ORDER:[ex]).forEach(function(x){for(var k in LOGS[x]){var e=LOGS[x][k];if(e&&e.r>0)rows.push([k,x,e])}});
   rows.sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:ORDER.indexOf(a[1])-ORDER.indexOf(b[1])});
   var h='',hi=0;rows.slice(0,hN).forEach(function(r){var E=EX[r[1]],e=r[2],dt=new Date(r[0]+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-    h+='<div class="hr" style="--i:'+Math.min(hi++,12)+'"><i style="background:'+E.acc+'"></i><div class="ht"><b>'+esc(E.name)+'</b>'+dt+' · '+e.r+' '+E.unit+' · '+e.s+' set'+(e.s===1?'':'s')+(e.w?' · '+fmtKg(e.w)+' lbs':'')+(FEEL[e.f]?'<span class="fx">'+FEEL[e.f][1]+'</span>':'')+'</div><button class="mini" data-k="'+r[0]+'" data-x="'+r[1]+'">Edit</button></div>'});
+    h+='<div class="hr" style="--i:'+Math.min(hi++,12)+'"><i style="background:'+E.acc+'"></i><div class="ht"><b>'+esc(E.name)+'</b>'+dt+' · '+e.r+' '+E.unit+' · '+e.s+' set'+(e.s===1?'':'s')+(e.w?' · '+fmtKg(e.w)+' lbs':'')+(FEEL[e.f]?' '+feelPill(e.f):'')+'</div><button class="mini" data-k="'+r[0]+'" data-x="'+r[1]+'">Edit</button></div>'});
   $('hList').innerHTML=h||'<div class="detail">No workouts yet</div>';$('hMoreBox').style.display=rows.length>hN?'':'none';
 }
 $('hFilter').addEventListener('click',function(e){var h=e.target.getAttribute&&e.target.getAttribute('data-h');if(!h)return;hAll=h==='all';hN=15;renderHist()});
@@ -1028,8 +1067,9 @@ window.__back=function(){
   if($('settings').classList.contains('show')){closePanel('settings');return true}
   if($('stats').classList.contains('show')){closePanel('stats');return true}
   return false};
-var FEEL={1:['Easy','😎','#2ee6a6'],2:['Normal','💪','#ffd84f'],3:['Hard','🥵','#ff6b3d']};
-var CHEER=[['NICE WORK!','You showed up and got it done 💪'],['GOOD JOB!','Stronger than yesterday!'],['WAY TO GO!','Another one in the bank 🏦'],['BEAST MODE!','That was a solid workout 🔥'],['YOU CRUSHED IT!','Keep that streak going!'],['WELL DONE!','Every rep counts. Proud of you!']];
+var GAUGE={"3": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M3.5 17a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 17L17.2 10.6\"/><circle cx=\"12\" cy=\"17\" r=\"1.6\" fill=\"currentColor\"/></svg>", "2": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M3.5 17a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 17L12 8.6\"/><circle cx=\"12\" cy=\"17\" r=\"1.6\" fill=\"currentColor\"/></svg>", "1": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M3.5 17a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 17L6.8 10.6\"/><circle cx=\"12\" cy=\"17\" r=\"1.6\" fill=\"currentColor\"/></svg>"};var FEEL={1:['Easy',GAUGE[1],'#2ee6a6'],2:['Normal',GAUGE[2],'#ffc53d'],3:['Hard',GAUGE[3],'#ff5a4e']};
+function feelPill(f){return '<span class="fp" style="--fc:'+FEEL[f][2]+'">'+FEEL[f][1]+FEEL[f][0]+'</span>'}
+var CHEER=[['NICE WORK!','You showed up and got it done.'],['GOOD JOB!','Stronger than yesterday!'],['WAY TO GO!','Another one in the bank.'],['BEAST MODE!','That was a solid workout.'],['YOU CRUSHED IT!','Keep that streak going!'],['WELL DONE!','Every rep counts. Proud of you!']];
 var celebOpen=false;
 function confetti(cols,n){for(var i=0;i<n;i++){var c=document.createElement('i');c.className='cf';c.style.zIndex=43;c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.setProperty('--dx',(Math.random()*140-70)+'px');c.style.setProperty('--rot',(Math.random()*900-450)+'deg');
@@ -1048,7 +1088,7 @@ function closeCeleb(f){if(!celebOpen)return;celebOpen=false;$('celeb').classList
   if(st.ph==='done'&&st.fx===ex){workoutRecord();if(st.hit&&f!==3)setTimeout(showSugg,f?500:300)}}
 $('cbR').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!celebOpen||this.classList.contains('picked'))return;var f=+b.getAttribute('data-f');
   b.classList.add('on');this.classList.add('picked');vib(25);beep(f===3?520:f===2?700:900,.18,.2);
-  $('cbM').textContent=f===3?'Tough one! Rest well, you earned it 🙌':f===2?'Solid! Right where you should be 👌':'Too easy? Time to level up 🚀';
+  $('cbM').textContent=f===3?'Tough one! Rest well, you earned it.':f===2?'Solid! Right where you should be.':'Too easy? Time to level up.';
   setTimeout(function(){closeCeleb(f)},1100)});
 $('cbSkip').addEventListener('click',function(){closeCeleb(0)});
 // "How it felt": the last rated workouts of the exercise you're on
@@ -1057,7 +1097,7 @@ function renderFeel(){var rows=[];for(var k in LOG){var e=LOG[k];if(e&&e.r>0&&FE
   if(!last.length){$('feelBody').innerHTML='<div class="detail" style="margin-top:0">After each workout, tap Hard, Normal or Easy. Your answers show up here and on the calendar.</div>';$('feelHint').textContent='';return}
   $('feelBody').innerHTML='<div class="fstrip">'+last.map(function(r,i){return '<span style="--fc:'+FEEL[r[1]][2]+';--i:'+i+'" title="'+r[0]+'">'+FEEL[r[1]][1]+'</span>'}).join('')+'</div>'+
     '<div class="fcnt"><span><b>'+n[1]+'</b>easy</span><span><b>'+n[2]+'</b>normal</span><span><b>'+n[3]+'</b>hard</span></div>';
-  var l3=last.slice(-3);$('feelHint').textContent=l3.length===3&&l3.every(function(r){return r[1]===1})?'Ready to level up 🚀':l3.length===3&&l3.every(function(r){return r[1]===3})?'Maybe ease off a bit':''}
+  var l3=last.slice(-3);$('feelHint').textContent=l3.length===3&&l3.every(function(r){return r[1]===1})?'Ready to level up':l3.length===3&&l3.every(function(r){return r[1]===3})?'Maybe ease off a bit':''}
 if($('remCard').style.display==='none')$('grpNotif').style.display='none';
 if($('bk').style.display==='none'&&$('drvCard').style.display==='none')$('grpBk').style.display='none';
 renderTabs();applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();hcLoad();fitSoon();setTimeout(fitStage,300);
