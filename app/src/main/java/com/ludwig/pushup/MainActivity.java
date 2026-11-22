@@ -318,7 +318,16 @@ public class MainActivity extends Activity {
     }
 
     // During a workout, Back just hides the app so the workout keeps going on the lock screen.
-    @Override public void onBackPressed() { if (workoutOn) moveTaskToBack(true); else finish(); }
+    // Back first closes an open screen (Progress, Settings, a pop-up) inside the page.
+    @Override public void onBackPressed() {
+        if (web == null) { if (workoutOn) moveTaskToBack(true); else finish(); return; }
+        web.evaluateJavascript("(window.__back&&window.__back())?1:0", new android.webkit.ValueCallback<String>() {
+            public void onReceiveValue(String v) {
+                if ("1".equals(v)) return;
+                if (workoutOn) moveTaskToBack(true); else finish();
+            }
+        });
+    }
 
     @Override protected void onDestroy() {
         if (host.get() == this) host = new java.lang.ref.WeakReference<>(null);
