@@ -64,6 +64,27 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Copy of the page's saved data, kept in a file that Android's Google backup includes. */
+        @JavascriptInterface
+        public void mirror(String json) {
+            try {
+                File tmp = new File(getFilesDir(), "pumpitup-data.json.tmp");
+                FileOutputStream o = new FileOutputStream(tmp);
+                o.write(json.getBytes("UTF-8"));
+                o.close();
+                if (!tmp.renameTo(new File(getFilesDir(), "pumpitup-data.json"))) tmp.delete();
+                new android.app.backup.BackupManager(MainActivity.this).dataChanged();
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public String loadMirror() {
+            try {
+                File f = new File(getFilesDir(), "pumpitup-data.json");
+                return f.exists() ? readAll(new FileInputStream(f)) : "";
+            } catch (Exception e) { return ""; }
+        }
+
         @JavascriptInterface
         public void ding() { Chime.play(MainActivity.this); }
 

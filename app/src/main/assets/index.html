@@ -240,6 +240,13 @@ svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90de
 <div id="toast" onclick="this.classList.remove('show')"></div>
 <script>
 (function(){
+// Google backup: the app keeps a copy of all saved data (keys starting with "pu") in a file that Android backs up.
+// After a reinstall or on a new phone, the page is empty, so load everything back from that copy.
+try{if(window.Android&&Android.loadMirror&&!localStorage.getItem('pulog')&&!localStorage.getItem('pulog_bench')&&!localStorage.getItem('pulog_db')){
+  var mm=JSON.parse(Android.loadMirror()||'{}');for(var mk in mm)if(/^pu/.test(mk)&&typeof mm[mk]==='string')localStorage.setItem(mk,mm[mk])}}catch(e){}
+var mirT=0;
+function mirror(){mirT=0;try{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^pu/.test(k))o[k]=localStorage.getItem(k)}Android.mirror(JSON.stringify(o))}catch(e){}}
+if(window.Android&&Android.mirror){var _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(/^pu/.test(k)&&!mirT)mirT=setTimeout(mirror,800)};mirror()}
 var $=function(i){return document.getElementById(i)};
 // Each exercise has its own settings and its own history. Push-ups keep the original storage keys ('pu', 'pulog').
 var EX={

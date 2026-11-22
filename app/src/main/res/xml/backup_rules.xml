@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google backup (Android 11 and older): workouts, plan and settings -->
+<full-backup-content>
+    <include domain="file" path="pumpitup-data.json"/>
+    <include domain="sharedpref" path="pumpitup.xml"/>
+</full-backup-content>
