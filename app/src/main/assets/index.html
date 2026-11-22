@@ -353,6 +353,15 @@ html,body{font-family:"Google Sans","Product Sans",Roboto,system-ui,-apple-syste
 header h1{flex:none;white-space:nowrap}
 .hdb{min-width:0;flex:1;justify-content:flex-end}
 .badge{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- v22: bigger text in circle, less empty space on top ---- */
+.app{padding-top:calc(env(safe-area-inset-top) + 6px);gap:8px}
+.tplan{min-height:0}
+.tplan:empty{display:none}
+.center .sub{font-size:16px;margin-top:8px}
+.center .phase{font-size:14px}
+.glow{inset:4%}
+.stage::after{inset:4%}
 </style>
 </head>
 <body>
@@ -364,7 +373,7 @@ header h1{flex:none;white-space:nowrap}
 
   <div class="stage" id="stage">
     <div class="glow"></div>
-    <svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="pg1"/><stop offset="1" class="pg2"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="85"/><circle class="prog" id="prog" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"/><circle class="head" id="head" cx="185" cy="100" r="6.5"/></svg>
+    <svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="pg1"/><stop offset="1" class="pg2"/></linearGradient></defs><circle class="track" cx="100" cy="100" r="92"/><circle class="prog" id="prog" cx="100" cy="100" r="92" stroke-dasharray="578" stroke-dashoffset="578"/><circle class="head" id="head" cx="192" cy="100" r="6.5"/></svg>
     <div class="center">
       <div class="phase" id="phase">READY</div>
       <div class="cnt" id="cnt"><button class="adj" id="rm" aria-label="One less">−</button><div class="big" id="big">5</div><button class="adj" id="rp" aria-label="One more">+</button></div>
@@ -557,7 +566,7 @@ function syncMedia(){try{if(!window.Android||!Android.media)return;var o;
       else{o.title=st.arm==='R'?'Switch to right arm':'Get in position';o.text=E.name+' · set '+st.set+' of '+S.sets;o.skip='Go';o.dur=st.dur*1000}}
   }
   Android.media(JSON.stringify(o))}catch(e){}}
-var C=534;
+var C=578;
 
 var ac=null;
 function beep(f,d,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.value=v||.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
@@ -566,7 +575,7 @@ function restDone(){try{if(window.Android&&Android.ding){Android.ding();return}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 function color(c){$('stage').style.setProperty('--c',c);$('man').style.setProperty('--c',c)}
-function setProg(f){f=Math.max(0,Math.min(1,f));$('prog').style.strokeDashoffset=C*(1-f);var h=$('head'),a=f*2*Math.PI;h.setAttribute('cx',(100+85*Math.cos(a)).toFixed(2));h.setAttribute('cy',(100+85*Math.sin(a)).toFixed(2));h.style.opacity=f>0.004&&f<0.996?1:0}
+function setProg(f){f=Math.max(0,Math.min(1,f));$('prog').style.strokeDashoffset=C*(1-f);var h=$('head'),a=f*2*Math.PI;h.setAttribute('cx',(100+92*Math.cos(a)).toFixed(2));h.setAttribute('cy',(100+92*Math.sin(a)).toFixed(2));h.style.opacity=f>0.004&&f<0.996?1:0}
 function kick(){var s=$('stage');s.classList.remove('kick');void s.offsetWidth;s.classList.add('kick')}
 function fmt(x){x=Math.max(0,Math.round(x));var m=Math.floor(x/60),r=x%60;return m+':'+(r<10?'0':'')+r}
 function dbOptOn(){return ex==='db'&&(st.ph==='idle'||st.ph==='done')}
@@ -677,8 +686,8 @@ function tick(){step();st.raf=requestAnimationFrame(tick)}
 
 function running(){return st.ph!=='idle'&&st.ph!=='done'}
 var fitT=0;function fitStage(){var st=$('stage'),app=$('app');if(!st||!app||app.offsetParent===null&&getComputedStyle(app).display==='none')return;
-  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth,460);
-  var w=Math.max(150,Math.min(max,avail));st.style.width=w+'px';st.style.setProperty('--k',Math.min(1,w/380).toFixed(3));}
+  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-30,460);
+  var w=Math.max(150,Math.min(max,avail));st.style.width=w+'px';st.style.setProperty('--k',Math.min(1.15,w/300).toFixed(3));}
 window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitStage,30)}
 window.addEventListener('resize',fitSoon);
 try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id!=='stage'&&!(t.closest&&t.closest('#stage')))return fitSoon()}}).observe(document.getElementById('app'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true})}catch(e){}
@@ -890,7 +899,7 @@ function missed(k){if(!planOn()||!PLAN.since||k<PLAN.since)return false;return p
 function savePlan(){PLAN.m=Date.now();if(PLAN.days&&!PLAN.days.some(function(d){return d.length}))PLAN.days=null;try{localStorage.setItem('puplan',JSON.stringify(PLAN))}catch(e){}syncSoon();renderPlan();renderToday();pushStats();if($('stats').classList.contains('show'))renderStats()}
 function renderToday(){fitSoon();
   var el=$('todayPlan'),tk=dkey(new Date());
-  if(!planOn()){el.innerHTML='<span class="lnk" id="planLnk">Set up a weekly plan</span>';}
+  if(!planOn()){el.innerHTML='';}
   else{var p=planFor(tk);
     if(!p.length)el.innerHTML='Today: rest day 😌';
     else{var h='Today:';p.forEach(function(x){var e=LOGS[x][tk],ok=e&&e.r>0;h+='<span class="pc'+(ok?' ok':'')+'" data-x="'+x+'" style="--pc:'+EX[x].acc+'"><i></i>'+EX[x].name+(ok?' ✓':'')+'</span>'});
