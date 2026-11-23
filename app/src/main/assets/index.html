@@ -574,6 +574,8 @@ header h1{flex:none;white-space:nowrap}
 #mt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,20px);z-index:60;background:rgba(28,28,34,.96);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.35,1);max-width:86vw;text-align:center}
 #mt.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:400px){.hdb{gap:6px}.hdb .ibtn{width:38px;height:38px;border-radius:13px}}
+.wgin{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font-size:13px;color:var(--dim)}
+.wgin input{width:120px;background:#0f0f13;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:18px;padding:8px 10px;text-align:center;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -785,9 +787,11 @@ header h1{flex:none;white-space:nowrap}
   <div class="cal"><div class="calh"><strong>Recent walks</strong><button class="mini" id="wRef" style="padding:6px 12px;font-size:12px">Refresh</button></div><div id="wList"></div></div>
 </div></div>
 <div id="wgDlg"><div class="wkc">
-  <h2>Daily step goal</h2><div class="wks">How many steps a day?</div>
+  <h2 id="wgdT">Daily step goal</h2><div class="wks" id="wgdS">Use the same goal as in Samsung Health</div>
   <div class="fgv" id="wgdV" style="text-align:center">10,000</div>
   <div class="fgoal fgpre" id="wGoal"></div>
+  <div class="wgin"><span>Exact number</span><input type="number" id="wgIn" inputmode="numeric" min="500" max="100000" step="500" placeholder="e.g. 6000"></div>
+  <div class="detail" style="font-size:12px">Samsung Health doesn't share its goal with other apps. Find yours in Samsung Health › Steps › ⋮ › Set target.</div>
   <div class="eb"><button class="mini pri" id="wgOk">Done</button><button class="mini" id="wgNo">Cancel</button></div>
 </div></div>
 <div id="mt"></div>
@@ -1737,7 +1741,7 @@ fPush();renderWater();
 // ---- v27: Walking (amber). Steps, distance and walks come from Samsung Health through Health Connect;
 // walks started here are timed with the step counter and saved to Samsung Health as a walking session.
 var WK={goal:10000,cur:null,list:[]};try{var wk0=JSON.parse(localStorage.getItem('puwalk')||'null');if(wk0&&wk0.list)WK=wk0}catch(e){}
-var WGOALS=[4000,6000,8000,10000,12000,15000,20000,25000];
+var WGOALS=[3000,5000,6000,7000,8000,10000,12000,15000];
 var wvm=new Date();wvm.setDate(1);var wSel=dkey(new Date()),wgP=10000,wT=0;
 function saveWalk(){try{localStorage.setItem('puwalk',JSON.stringify(WK))}catch(e){}syncSoon();renderToday();wTimer()}
 function wSteps(k){var s=(HCD&&HCD.steps&&HCD.steps[k])||0;if(k===dkey(new Date())&&STEPS>s)s=STEPS;return s}
@@ -1773,7 +1777,7 @@ function renderWalk(){renderWalkTop();var st=HCST||{},tk=dkey(new Date());
 function renderWalkDetail(){var k=wSel,v=wSteps(k),dt=new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),a=new Date(k+'T00:00:00').getTime(),b=a+86400000;
   var ws=wWalks().filter(function(w){return w.s>=a&&w.s<b});var act=0;ws.forEach(function(w){act+=w.e-w.s});var h='<b>'+dt+'</b><div style="margin-top:6px">'+(v?v.toLocaleString()+' steps · '+mi(wDist(k))+' mi'+(act?' · '+fDur(act).replace(/^0h /,'')+' walking':'')+(v>=WK.goal?' ✓':''):'No steps recorded')+'</div>';
   ws.forEach(function(w){h+='<div class="dl"><i style="background:#f59e0b"></i><div><b>'+(w.title?esc(w.title):w.hike?'Hike':'Walk')+'</b> · '+fHM(w.s)+' → '+fHM(w.e)+' · '+wMin(w.e-w.s)+(w.steps?' · '+w.steps.toLocaleString()+' steps':'')+'</div></div>'});$('wDetail').innerHTML=h}
-function openWalk(){wSel=dkey(new Date());wvm=new Date();wvm.setDate(1);renderWalk();openPanel('walk');$('wDays').classList.remove('anim');void $('wDays').offsetWidth;$('wDays').classList.add('anim');countTiles();try{if(hasHC&&HCST&&HCST.granted)Android.hcRefresh()}catch(e){}}
+function openWalk(){if(!WK.gm)setTimeout(function(){if($('walk').classList.contains('show')&&!WK.gm)wgOpen(true)},700);wSel=dkey(new Date());wvm=new Date();wvm.setDate(1);renderWalk();openPanel('walk');$('wDays').classList.remove('anim');void $('wDays').offsetWidth;$('wDays').classList.add('anim');countTiles();try{if(hasHC&&HCST&&HCST.granted)Android.hcRefresh()}catch(e){}}
 $('walkBtn').addEventListener('click',openWalk);
 $('closeWalk').addEventListener('click',function(){closePanel('walk')});
 $('wSH').addEventListener('click',function(){var ok=false;try{ok=Android.openApp('com.sec.android.app.shealth')}catch(e){}if(!ok)toastMini('Samsung Health is not installed')});
@@ -1783,10 +1787,12 @@ $('wRef').addEventListener('click',function(){try{Android.hcRefresh()}catch(e){}
 $('wDays').addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-k]');if(!c)return;wSel=c.getAttribute('data-k');renderWalk()});
 $('wpm').addEventListener('click',function(){wvm.setMonth(wvm.getMonth()-1);renderWalk()});
 $('wnm').addEventListener('click',function(){wvm.setMonth(wvm.getMonth()+1);renderWalk()});
-function wgDraw(){$('wgdV').textContent=wgP.toLocaleString()+' steps';$('wGoal').innerHTML=WGOALS.map(function(x){return '<button class="mini'+(x===wgP?' pri':'')+'" data-g="'+x+'">'+kN(x)+'</button>'}).join('')}
-$('wGBtn').addEventListener('click',function(){wgP=WK.goal;wgDraw();$('wgDlg').classList.add('show');vib(6)});
+function wgDraw(){$('wgdV').textContent=wgP.toLocaleString()+' steps';var ii=$('wgIn');if(document.activeElement!==ii)ii.value=WGOALS.indexOf(wgP)<0?wgP:'';$('wGoal').innerHTML=WGOALS.map(function(x){return '<button class="mini'+(x===wgP?' pri':'')+'" data-g="'+x+'">'+kN(x)+'</button>'}).join('')}
+function wgOpen(first){wgP=WK.goal;$('wgdT').textContent=first?'What\'s your Samsung Health step goal?':'Daily step goal';$('wgdS').textContent=first?'Pick the same goal you use in Samsung Health':'Use the same goal as in Samsung Health';wgDraw();$('wgDlg').classList.add('show');vib(6)}
+$('wGBtn').addEventListener('click',function(){wgOpen(false)});
+$('wgIn').addEventListener('input',function(){var v=Math.round(+this.value);if(v>=500&&v<=100000){wgP=v;$('wgdV').textContent=v.toLocaleString()+' steps';var b=$('wGoal').querySelectorAll('.mini');for(var i=0;i<b.length;i++)b[i].classList.toggle('pri',+b[i].getAttribute('data-g')===v)}});
 $('wGoal').addEventListener('click',function(e){var g=e.target.getAttribute&&e.target.getAttribute('data-g');if(!g)return;wgP=+g;vib(8);wgDraw()});
-$('wgDlg').addEventListener('click',function(e){var id=e.target.id;if(id!=='wgOk'&&id!=='wgNo'&&e.target!==this)return;this.classList.remove('show');if(id==='wgOk'&&wgP!==WK.goal){WK.goal=wgP;WK.gm=Date.now();saveWalk();renderWalk()}});
+$('wgDlg').addEventListener('click',function(e){var id=e.target.id;if(id!=='wgOk'&&id!=='wgNo'&&e.target!==this)return;this.classList.remove('show');if(id==='wgOk'){WK.goal=wgP;WK.gm=Date.now();saveWalk();renderWalk();toastMini('Step goal: '+wgP.toLocaleString())}});
 function wTimer(){clearInterval(wT);wT=0;if(WK.cur)wT=setInterval(function(){if($('walk').classList.contains('show'))renderWalkTop();var c=$('wChipN');if(c)c.textContent=fmt((Date.now()-WK.cur.s)/1000)},1000)}
 $('todayPlan').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#wChip'))openWalk()});
 function mergeWalk(o){var n=0;if(!o||!o.list)return 0;o.list.forEach(function(w){if(!w||!w.id)return;if(!WK.list.some(function(x){return x.id===w.id})){WK.list.push(w);n++}});
