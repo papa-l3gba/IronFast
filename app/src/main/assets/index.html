@@ -362,11 +362,60 @@ header h1{flex:none;white-space:nowrap}
 .center .phase{font-size:14px}
 .glow{inset:4%}
 .stage::after{inset:4%}
+/* ---- v23: fasting (green) ---- */
+#fast{--acc:#22c55e;--accg:rgba(34,197,94,.35);--l1:#14532d;--l2:#15803d;position:fixed;inset:0;background:#000;z-index:20;overflow-y:auto;display:block;visibility:hidden;opacity:0;transform:translateY(28px);transition:opacity .25s ease,transform .38s cubic-bezier(.2,.9,.25,1),visibility 0s .38s}
+#fast.show{visibility:visible;opacity:1;transform:none;transition:opacity .25s ease,transform .38s cubic-bezier(.2,.9,.25,1)}
+#fastBtn{color:#22c55e}
+@media (max-width:400px){#badge{display:none}}
+.fring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:4px auto 0;display:grid;place-items:center}
+.fring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.fring .ft{fill:none;stroke:#14532d;stroke-opacity:.35;stroke-width:12}
+.fring .fp2{fill:none;stroke:url(#fg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.9,.25,1);filter:drop-shadow(0 0 10px rgba(34,197,94,.55))}
+.fring .fh{fill:#eafff1;filter:drop-shadow(0 0 6px #22c55e)}
+.fring .fglow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle closest-side,#22c55e 0%,transparent 100%);opacity:.14;animation:breathe 3s ease-in-out infinite;pointer-events:none}
+.fin{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fin .fl{font-size:12px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;font-weight:700}
+.fin .fb{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
+.fin .fs{font-size:14px;color:var(--dim)}
+.fin .fst{margin-top:6px;font-size:13px;font-weight:700;color:#22c55e;display:flex;align-items:center;gap:6px}
+.fin .fst i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:breathe 1.6s ease-in-out infinite}
+.fgoal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.fgoal .mini{padding:7px 12px;font-size:13px}
+.ftimes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.ftimes div{background:#0f0f13;border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer}
+.ftimes span{display:block;font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.ftimes b{font-size:15px}
+.ftimes u{text-decoration:none;color:#22c55e;font-size:11px;margin-left:6px;font-weight:700}
+#fGo{width:100%;flex:none}
+#fGo.end{background:#101014;color:#22c55e;border:1px solid #22c55e;box-shadow:none}
+.fed{display:flex;flex-direction:column;gap:8px;margin-top:10px;text-align:left}
+.fed label{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;display:flex;flex-direction:column;gap:4px}
+.fed input{background:#0f0f13;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:16px;padding:9px 10px;color-scheme:dark;width:100%}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.frow:first-child{border-top:0}
+.frow .fd{flex:none;width:58px;color:var(--dim);font-size:12px}
+.frow .fbar{flex:1;height:8px;border-radius:9px;background:#14532d55;overflow:hidden}
+.frow .fbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#15803d,#22c55e)}
+.frow b{flex:none;width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.frow.ok b{color:#22c55e}
+#fDays .d.fh1{background:#14532d;color:#fff}
+#fDays .d.fh2{background:#22c55e;color:#000;font-weight:800}
+.fstage{display:flex;justify-content:space-between;gap:4px;margin-top:4px}
+.fstage div{flex:1;text-align:center;font-size:10px;color:var(--dim);line-height:1.25}
+.fstage div i{display:block;height:5px;border-radius:5px;background:#1b1b20;margin-bottom:5px}
+.fstage div.on{color:var(--txt)}.fstage div.on i{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.6)}
+.fgoal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.fgoal .mini{padding:8px 0;font-size:13px}
+.ftimes div{position:relative}
+.ftimes b{font-size:14px;display:block;margin-top:2px}
+.ftimes u{position:absolute;top:9px;right:10px;margin:0}
+.fchip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#22c55e;font-weight:700;font-variant-numeric:tabular-nums}
+.fchip i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:breathe 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <header><h1>PUMP <b>IT UP</b></h1><div class="hdb"><div class="badge" id="badge">Level 1 · 4 × 5</div><button class="ibtn" id="setBtn" aria-label="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button class="ibtn" id="histBtn" aria-label="Stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button></div></header>
+  <header><h1>PUMP <b>IT UP</b></h1><div class="hdb"><div class="badge" id="badge">Level 1 · 4 × 5</div><button class="ibtn" id="fastBtn" aria-label="Fasting"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5v3.5M18.5 6.5l1.5-1.5"/></svg></button><button class="ibtn" id="setBtn" aria-label="Settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button class="ibtn" id="histBtn" aria-label="Stats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button></div></header>
 
   <div class="tabrow"><div class="tabs" id="tabs"></div><button class="tab add" id="addEx" aria-label="Add exercise">+</button></div>
   <div class="tplan" id="todayPlan"></div>
@@ -478,6 +527,34 @@ header h1{flex:none;white-space:nowrap}
     <div class="detail" style="margin-top:10px">Auto backup</div>
     <div class="eb" style="margin-top:4px;flex-wrap:wrap" id="bkMode"><button class="mini" data-m="off">Off</button><button class="mini" data-m="workout">On</button></div>
     <div class="detail" id="bkmsg"></div>
+  </div>
+</div></div>
+<div id="fast"><div class="sp">
+  <header><h1>FAST<b>ING</b></h1><button class="ibtn" id="closeFast" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="cal">
+    <div class="fring"><div class="fglow"></div><svg viewBox="0 0 200 200"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#4ade80"/></linearGradient></defs><circle class="ft" cx="100" cy="100" r="90"/><circle class="fp2" id="fProg" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="565.5"/><circle class="fh" id="fHead" cx="190" cy="100" r="7" style="opacity:0"/></svg>
+      <div class="fin"><div class="fl" id="fLbl">Not fasting</div><div class="fb" id="fBig">0:00</div><div class="fs" id="fSub">Goal 16 hours</div><div class="fst" id="fStage"></div></div></div>
+    <div class="fstage" id="fStages"></div>
+    <div class="ftimes" id="fTimes"></div>
+    <div id="fEditCur"></div>
+    <div class="fgoal" id="fGoal" style="margin-top:12px"></div>
+    <div class="eb"><button class="btn go" id="fGo">START FAST</button></div>
+  </div>
+  <div class="tiles" id="fTiles">
+    <div class="tile hot"><b id="ft-streak">0</b><span>Day streak</span></div>
+    <div class="tile"><b id="ft-n">0</b><span>Fasts done</span></div>
+    <div class="tile"><b id="ft-long">0h</b><span>Longest</span></div>
+    <div class="tile"><b id="ft-avg">0h</b><span>7-day average</span></div>
+  </div>
+  <div class="cal">
+    <div class="calh"><button class="step" id="fpm">‹</button><strong id="fmname"></strong><button class="step" id="fnm">›</button></div>
+    <div class="dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="days" id="fDays"></div>
+    <div class="detail" id="fDetail">Tap a day</div>
+  </div>
+  <div class="cal">
+    <div class="calh"><strong>Recent fasts</strong></div>
+    <div id="fList"></div>
   </div>
 </div></div>
 <div id="exDlg"><div class="dlg">
@@ -596,7 +673,6 @@ function applyTheme(){
   var on=document.querySelector('#tabs .tab.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
   $('l-first').textContent=ex==='push'?'Level':'Reps';
   $('dbOpt').classList.toggle('hide',!dbOptOn());
-  $('tt-u').textContent=E.made;
 }
 function renderSettings(){
   $('v-level').textContent=ex==='push'?S.level:S.reps;$('v-kg').textContent=!isW()?'':fmtKg(S.kg);
@@ -691,7 +767,7 @@ var fitT=0;function fitStage(){var st=$('stage'),app=$('app');if(!st||!app||app.
 window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitStage,30)}
 window.addEventListener('resize',fitSoon);
 try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id!=='stage'&&!(t.closest&&t.closest('#stage')))return fitSoon()}}).observe(document.getElementById('app'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true})}catch(e){}
-function ui(){fitSoon();
+function ui(){fitSoon();renderTotal();
   var run=running();$('stage').classList.toggle('idle',!run);
   $('c-level').classList.toggle('lock',run);$('c-sets').classList.toggle('lock',run);
   $('tabs').classList.toggle('lock',run);$('tabs2').classList.toggle('lock',run);$('dbOpt').classList.toggle('lock',run);
@@ -736,12 +812,14 @@ $('stop').addEventListener('click',function(){cancelAnimationFrame(st.raf);st.ph
 function pad(n){return n<10?'0'+n:''+n}
 function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function fmtN(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
-function renderTotal(){$('tt-n').textContent=fmtN(totalReps(LOG))}
+// v23: the number under the circle is this workout's reps (today's reps for this exercise when no workout is going).
+function renderTotal(){var w=running()||(st.ph==='done'&&st.fx===ex),E=EX[ex],u=E.made.replace(/ made$/,''),k=dkey(new Date());
+  $('tt-n').textContent=fmtN(w?st.sum:((LOG[k]&&LOG[k].r)||0));$('tt-u').textContent=u+(w?' this workout':' today')}
 function totalReps(L){var t=0;for(var k in L)t+=L[k].r||0;return t}
 function allReps(){var t=0;ORDER.forEach(function(x){t+=totalReps(LOGS[x])});return t}
 // Backup holds every exercise. 'log' stays the push-up log so older versions can still read it.
 function allLogs(){var o={};ORDER.forEach(function(x){o[x]=LOGS[x]});return o}
-function payload(){var lg=allLogs();delete lg.push;return JSON.stringify({app:'pumpitup',v:4,unit:'lb',saved:new Date().toISOString(),total:allReps(),log:LOGS.push,logs:lg,custom:CUSTOM,plan:PLAN,bw:BW})}
+function payload(){var lg=allLogs();delete lg.push;return JSON.stringify({app:'pumpitup',v:4,unit:'lb',saved:new Date().toISOString(),total:allReps(),log:LOGS.push,logs:lg,custom:CUSTOM,plan:PLAN,bw:BW,fast:(typeof FAST!=='undefined'?FAST:null)})}
 function exportFile(){try{Android.export(payload())}catch(e){}}
 function backup(force){try{if(window.Android)Android.save(payload(),!!force)}catch(e){}}
 function saveLog(){try{localStorage.setItem(EX[ex].lk,JSON.stringify(LOG))}catch(e){}renderTotal();pushStats();syncSoon();if(typeof renderToday==='function')renderToday()}
@@ -906,6 +984,7 @@ function renderToday(){fitSoon();
       if(p.every(function(x){var e=LOGS[x][tk];return e&&e.r>0}))h+='<span>All done 🎉</span>';el.innerHTML=h}}
   if(STEPS>=0)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">'+(HCST&&HCST.act&&HCST.sensor?'<i class="lv"></i>':'')+'<i class="sh" id="stepSh">👟</i> <span id="stepN">'+Math.round(stepShown>=0?stepShown:STEPS).toLocaleString()+'</span></span>');
   else if(hasHC)el.insertAdjacentHTML('beforeend','<span class="stc" id="stepChip">👟 <u>Steps</u></span>');
+  if(typeof FAST!=='undefined'&&FAST&&FAST.cur)el.insertAdjacentHTML('afterbegin','<span class="fchip" id="fChip"><i></i>Fasting <span id="fChipN">'+fClock(Date.now()-FAST.cur).replace(/:\d\d$/,'')+'</span></span>');
 }
 $('todayPlan').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#stepChip')){openHealth();return}var t=e.target.closest&&e.target.closest('[data-x]');
   if(t){setEx(t.getAttribute('data-x'));return}
@@ -936,7 +1015,7 @@ function drvRender(msg){if(!hasDrive){$('drvCard').style.display='none';return}
 }
 function syncSoon(){if(!DRV||!DRV.on)return;clearTimeout(syncT);syncT=setTimeout(cloudSync,2500)}
 function cloudSync(){if(!DRV.on)return;if(syncing){again=true;return}syncing=true;drvRender('Syncing…');try{Android.driveDownload()}catch(e){syncing=false}}
-function syncPayload(){return JSON.stringify({app:'pumpitup',v:4,unit:'lb',saved:new Date().toISOString(),total:allReps(),logs:allLogs(),custom:CUSTOM,plan:PLAN,bw:BW})}
+function syncPayload(){return JSON.stringify({app:'pumpitup',v:4,unit:'lb',saved:new Date().toISOString(),total:allReps(),logs:allLogs(),custom:CUSTOM,plan:PLAN,bw:BW,fast:(typeof FAST!=='undefined'?FAST:null)})}
 function mergeIn(o){var n=mergeExtras(o);
   ORDER.forEach(function(x){var L=(o.logs&&o.logs[x])||{},D=LOGS[x];for(var k in L){var b=L[k],c=D[k];if(!b||typeof b.r!=='number')continue;
     var bm=b.m||0,cm=c?(c.m||0):0,take=!c||(bm!==cm?bm>cm:b.r>c.r);
@@ -960,6 +1039,7 @@ function mergeExtras(o){var n=0;
   if(o.plan&&(o.plan.m||0)>(PLAN.m||0)){PLAN=o.plan;try{localStorage.setItem('puplan',JSON.stringify(PLAN))}catch(e){}renderPlan();renderToday();n++}
   if(o.bw)for(var k in o.bw){var b=o.bw[k],c=BW[k];if(b&&typeof b.w==='number'&&(!c||(b.m||0)>(c.m||0))){BW[k]=b;n++}}
   if(o.bw){saveBW(true);renderBW()}
+  if(o.fast&&typeof FAST!=='undefined')n+=mergeFast(o.fast);
   return n}
 // ---- add / edit your own exercise
 var dlgId=null,dlgCol=PALETTE[0],dlgW=0,dlgDel=false;
@@ -1088,6 +1168,7 @@ window.__back=function(){
   if($('celeb').classList.contains('show')){closeCeleb(0);return true}
   if($('exDlg').classList.contains('show')){$('exDlg').classList.remove('show');return true}
   if($('toast').classList.contains('show')){$('toast').classList.remove('show');return true}
+  if($('fast').classList.contains('show')){if(fEdit||fEditCur){fEdit=null;fEditCur=false;renderFast();return true}closePanel('fast');return true}
   if($('settings').classList.contains('show')){closePanel('settings');return true}
   if($('stats').classList.contains('show')){closePanel('stats');return true}
   return false};
@@ -1124,6 +1205,100 @@ function renderFeel(){var rows=[];for(var k in LOG){var e=LOG[k];if(e&&e.r>0&&FE
   var l3=last.slice(-3);$('feelHint').textContent=l3.length===3&&l3.every(function(r){return r[1]===1})?'Ready to level up':l3.length===3&&l3.every(function(r){return r[1]===3})?'Maybe ease off a bit':''}
 if($('remCard').style.display==='none')$('grpNotif').style.display='none';
 if($('bk').style.display==='none'&&$('drvCard').style.display==='none')$('grpBk').style.display='none';
+// ---- v23: fasting tracker (green). Stored in 'pufast' so it is in the Google backup mirror, backups and Drive sync.
+// FAST = {g: goal hours, cur: start ms of the running fast or 0, cm: when cur changed, list: [{id,s,e,g,m,del?}]}
+var FAST={g:16,cur:0,cm:0,list:[]};try{var f0=JSON.parse(localStorage.getItem('pufast')||'null');if(f0&&f0.list)FAST=f0}catch(e){}
+var FGOALS=[12,14,16,18,20,24];
+var FSTAGES=[[0,'Blood sugar rising'],[4,'Blood sugar falling'],[8,'Blood sugar normal'],[12,'Fat burning'],[18,'Ketosis'],[24,'Deep ketosis']];
+var fvm=new Date();fvm.setDate(1);var fSel=dkey(new Date()),fEdit=null,fEditCur=false,fDelArm=null;
+function fLive(){return FAST.list.filter(function(f){return !f.del})}
+function saveFast(){try{localStorage.setItem('pufast',JSON.stringify(FAST))}catch(e){}syncSoon();renderToday();fTimer()}
+function fH(ms){return ms/3600000}
+function fDur(ms){var m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+'h '+pad(m%60)+'m'}
+function fClock(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
+function fHM(ms){return new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function fDay(ms){var d=new Date(ms),t=new Date(),y=new Date();y.setDate(y.getDate()-1);
+  if(dkey(d)===dkey(t))return 'Today';if(dkey(d)===dkey(y))return 'Yesterday';return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})}
+function fInp(ms){var d=new Date(ms);return dkey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function fParse(v){if(!v)return NaN;var m=/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(v);if(!m)return NaN;return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()}
+function fOn(k){return fLive().filter(function(f){return dkey(new Date(f.e))===k}).sort(function(a,b){return a.e-b.e})}
+function fStageAt(h){var s=FSTAGES[0];FSTAGES.forEach(function(x){if(h>=x[0])s=x});return s}
+function renderFastTop(){
+  var now=Date.now(),on=!!FAST.cur,el=on?now-FAST.cur:0,g=FAST.g,f=on?Math.min(1,el/(g*3600000)):0,C2=565.5;
+  $('fProg').style.strokeDashoffset=C2*(1-f);var h=$('fHead'),a=f*2*Math.PI;h.setAttribute('cx',(100+90*Math.cos(a)).toFixed(2));h.setAttribute('cy',(100+90*Math.sin(a)).toFixed(2));h.style.opacity=on?1:0;
+  var done=on&&el>=g*3600000;
+  $('fLbl').textContent=on?(done?'Goal reached!':'Fasting'):'Not fasting';
+  $('fBig').textContent=on?fClock(el):fLast();
+  $('fSub').textContent=on?(done?'+'+fDur(el-g*3600000)+' over '+g+'h goal':fDur(g*3600000-el)+' to go · '+Math.floor(f*100)+'%'):(fLive().length?'since your last fast':'Goal '+g+' hours');
+  $('fStage').innerHTML=on?'<i></i>'+fStageAt(fH(el))[1]:'';
+  var hh=fH(el);$('fStages').innerHTML=FSTAGES.map(function(x,i){return '<div class="'+(on&&hh>=x[0]?'on':'')+'"><i></i>'+x[0]+'h</div>'}).join('');
+  $('fTimes').innerHTML=on?'<div id="fEdS"><span>Started</span><b>'+fDay(FAST.cur)+', '+fHM(FAST.cur)+'</b><u>Edit</u></div><div><span>Goal at</span><b>'+fDay(FAST.cur+g*3600000)+', '+fHM(FAST.cur+g*3600000)+'</b></div>':'';
+  $('fEditCur').innerHTML=on&&fEditCur?'<div class="fed"><label>Started at<input type="datetime-local" id="fCurIn" value="'+fInp(FAST.cur)+'"></label></div><div class="eb"><button class="mini pri" id="fCurSave">Save</button><button class="mini" id="fCurCancel">Cancel</button></div>':'';
+  $('fGoal').innerHTML=FGOALS.map(function(x){return '<button class="mini'+(x===g?' pri':'')+'" data-g="'+x+'">'+x+'h</button>'}).join('');
+  var b=$('fGo');b.textContent=on?'END FAST':'START FAST';b.classList.toggle('end',on);
+}
+function fLast(){var l=fLive();if(!l.length)return '0:00';var e=Math.max.apply(null,l.map(function(f){return f.e}));var m=Math.floor((Date.now()-e)/60000);return Math.floor(m/60)+':'+pad(m%60)}
+function renderFast(){renderFastTop();
+  var L=fLive(),now=new Date(),tk=dkey(now);
+  // streak: days in a row (ending today or yesterday) with a fast that reached its goal
+  var okDay={};L.forEach(function(f){if(f.e-f.s>=f.g*3600000)okDay[dkey(new Date(f.e))]=1});
+  var s=0,d=new Date(now);if(!okDay[tk])d.setDate(d.getDate()-1);while(okDay[dkey(d)]){s++;d.setDate(d.getDate()-1)}
+  var lg=0,wk=[],cut=Date.now()-7*86400000;L.forEach(function(f){lg=Math.max(lg,f.e-f.s);if(f.e>=cut)wk.push(f.e-f.s)});
+  var av=wk.length?wk.reduce(function(a,b){return a+b},0)/wk.length:0;
+  $('ft-streak').textContent=s;$('ft-n').textContent=L.length;$('ft-long').textContent=Math.round(fH(lg)*10)/10+'h';$('ft-avg').textContent=Math.round(fH(av)*10)/10+'h';
+  $('fmname').textContent=fvm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  var mp=fvm.getFullYear()+'-'+pad(fvm.getMonth()+1),first=(new Date(fvm.getFullYear(),fvm.getMonth(),1).getDay()+6)%7,dim=new Date(fvm.getFullYear(),fvm.getMonth()+1,0).getDate(),g=$('fDays'),h='';
+  for(var i=0;i<first;i++)h+='<div class="d e"></div>';
+  for(var n=1;n<=dim;n++){var k=mp+'-'+pad(n),fs=fOn(k),best=0;fs.forEach(function(f){best=Math.max(best,(f.e-f.s)/(f.g*3600000))});
+    h+='<div class="d'+(fs.length?(best>=1?' fh2':' fh1'):'')+(k===tk?' today':'')+(k===fSel?' sel':'')+'" data-k="'+k+'" style="--i:'+n+'">'+n+'</div>'}
+  g.innerHTML=h;renderFastDetail();
+  var r=L.slice().sort(function(a,b){return b.e-a.e}).slice(0,7);
+  $('fList').innerHTML=r.length?r.map(function(f){var p=(f.e-f.s)/(f.g*3600000);return '<div class="frow'+(p>=1?' ok':'')+'" data-k="'+dkey(new Date(f.e))+'"><span class="fd">'+fDay(f.e)+'</span><span class="fbar"><i style="width:'+Math.min(100,Math.round(p*100))+'%"></i></span><b>'+fDur(f.e-f.s)+'</b></div>'}).join(''):'<div class="detail" style="margin-top:0">Your finished fasts show up here.</div>';
+}
+function renderFastDetail(){var d=$('fDetail'),k=fSel,fs=fOn(k),dt=new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  if(fEdit){var f=fEdit;d.innerHTML='<b>'+(f.id?'Edit fast':'Add a fast')+'</b><div class="fed"><label>Started<input type="datetime-local" id="fS" value="'+fInp(f.s)+'"></label><label>Ended<input type="datetime-local" id="fE" value="'+fInp(f.e)+'"></label></div><div class="fgoal" id="fEG" style="margin-top:10px">'+FGOALS.map(function(x){return '<button class="mini'+(x===f.g?' pri':'')+'" data-g="'+x+'">'+x+'h</button>'}).join('')+'</div><div class="detail" id="fErr"></div><div class="eb"><button class="mini pri" id="fSave">Save</button><button class="mini" id="fCancel">Cancel</button>'+(f.id?'<button class="mini del" id="fDel">'+(fDelArm===f.id?'Tap again to delete':'Delete')+'</button>':'')+'</div>';return}
+  var h='<b>'+dt+'</b>';
+  if(!fs.length)h+='<div style="margin-top:6px">No fast ended this day</div>';
+  fs.forEach(function(f){var ok=f.e-f.s>=f.g*3600000;h+='<div class="dl"><i style="background:'+(ok?'#22c55e':'#14532d')+'"></i><div><b>'+fDur(f.e-f.s)+'</b> of '+f.g+'h goal'+(ok?' ✓':'')+'<br>'+fDay(f.s)+' '+fHM(f.s)+' → '+fHM(f.e)+' <button class="mini" style="padding:4px 10px;font-size:12px;margin-left:4px" data-ed="'+f.id+'">Edit</button></div></div>'});
+  h+='<div class="eb"><button class="mini" id="fAdd">Add fast</button></div>';d.innerHTML=h}
+function openFast(){fEdit=null;fEditCur=false;fSel=dkey(new Date());fvm=new Date();fvm.setDate(1);renderFast();openPanel('fast');$('fDays').classList.remove('anim');void $('fDays').offsetWidth;$('fDays').classList.add('anim');countTiles()}
+$('fastBtn').addEventListener('click',openFast);
+$('closeFast').addEventListener('click',function(){closePanel('fast')});
+$('fGo').addEventListener('click',function(){var now=Date.now();
+  if(!FAST.cur){FAST.cur=now;FAST.cm=now;vib([40,30,40]);toastMini('Fast started · goal '+FAST.g+'h')}
+  else{var el=now-FAST.cur;if(el>=60000){FAST.list.push({id:'f'+now.toString(36),s:FAST.cur,e:now,g:FAST.g,m:now})}
+    var ok=el>=FAST.g*3600000;FAST.cur=0;FAST.cm=now;fEditCur=false;fSel=dkey(new Date());
+    if(ok){confetti(['#22c55e','#4ade80','#bbf7d0','#ffffff'],70);toastMini('Great job! '+fDur(el)+' fast')}else toastMini(el>=60000?'Fast saved · '+fDur(el):'Fast cancelled');vib([60,40,120])}
+  saveFast();renderFast()});
+$('fGoal').addEventListener('click',function(e){var g=e.target.getAttribute&&e.target.getAttribute('data-g');if(!g)return;FAST.g=+g;FAST.cm=Date.now();vib(8);saveFast();renderFastTop()});
+$('fTimes').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#fEdS')){fEditCur=!fEditCur;renderFastTop()}});
+$('fEditCur').addEventListener('click',function(e){var id=e.target.id;
+  if(id==='fCurCancel'){fEditCur=false;renderFastTop()}
+  if(id==='fCurSave'){var v=fParse($('fCurIn').value);if(isNaN(v)||v>Date.now())return toastMini('Pick a time in the past');FAST.cur=v;FAST.cm=Date.now();fEditCur=false;saveFast();renderFastTop()}});
+$('fDays').addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;fSel=k;fEdit=null;fDelArm=null;renderFast()});
+$('fList').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.frow');if(!r)return;fSel=r.getAttribute('data-k');var d=new Date(fSel+'T00:00:00');fvm=new Date(d.getFullYear(),d.getMonth(),1);fEdit=null;renderFast();$('fDays').scrollIntoView({behavior:'smooth',block:'center'})});
+$('fpm').addEventListener('click',function(){fvm.setMonth(fvm.getMonth()-1);renderFast()});
+$('fnm').addEventListener('click',function(){fvm.setMonth(fvm.getMonth()+1);renderFast()});
+$('fDetail').addEventListener('click',function(e){var t=e.target,id=t.id,ed=t.getAttribute&&t.getAttribute('data-ed');
+  if(ed){fLive().forEach(function(f){if(f.id===ed)fEdit={id:f.id,s:f.s,e:f.e,g:f.g}});fDelArm=null;renderFastDetail();return}
+  if(id==='fAdd'){var d=new Date(fSel+'T12:00:00').getTime();fEdit={id:null,s:d-FAST.g*3600000,e:d,g:FAST.g};renderFastDetail();return}
+  var gg=t.getAttribute&&t.getAttribute('data-g');if(gg&&fEdit){fEdit.s=fParse($('fS').value)||fEdit.s;fEdit.e=fParse($('fE').value)||fEdit.e;fEdit.g=+gg;renderFastDetail();return}
+  if(id==='fCancel'){fEdit=null;fDelArm=null;renderFastDetail();return}
+  if(id==='fDel'){if(fDelArm!==fEdit.id){fDelArm=fEdit.id;renderFastDetail();return}
+    FAST.list.forEach(function(f){if(f.id===fEdit.id){f.del=true;f.m=Date.now()}});fEdit=null;fDelArm=null;saveFast();renderFast();return}
+  if(id==='fSave'){var s=fParse($('fS').value),en=fParse($('fE').value);
+    if(isNaN(s)||isNaN(en)||en<=s){$('fErr').textContent='The end must be after the start';return}
+    if(en>Date.now()+60000){$('fErr').textContent='The end can\'t be in the future';return}
+    var now=Date.now();if(fEdit.id)FAST.list.forEach(function(f){if(f.id===fEdit.id){f.s=s;f.e=en;f.g=fEdit.g;f.m=now}});
+    else FAST.list.push({id:'f'+now.toString(36),s:s,e:en,g:fEdit.g,m:now});
+    fSel=dkey(new Date(en));fEdit=null;saveFast();renderFast()}});
+var fT=0;function fTimer(){clearInterval(fT);fT=0;if(FAST.cur)fT=setInterval(function(){if($('fast').classList.contains('show'))renderFastTop();var c=$('fChipN');if(c)c.textContent=fClock(Date.now()-FAST.cur).replace(/:\d\d$/,'')},1000)}
+$('todayPlan').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#fChip'))openFast()});
+function mergeFast(o){var n=0;if(!o||!o.list)return 0;
+  o.list.forEach(function(f){if(!f||!f.id)return;var i=-1;FAST.list.forEach(function(d,j){if(d.id===f.id)i=j});if(i<0||(f.m||0)>(FAST.list[i].m||0)){if(i<0)FAST.list.push(f);else FAST.list[i]=f;n++}});
+  if((o.cm||0)>(FAST.cm||0)){FAST.cur=o.cur||0;FAST.g=o.g||FAST.g;FAST.cm=o.cm;n++}
+  if(n){saveFast();if($('fast').classList.contains('show'))renderFast()}return n}
+fTimer();
 renderTabs();applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();hcLoad();fitSoon();setTimeout(fitStage,300);
 if(DRV.on)setTimeout(cloudSync,1500);
 })();
