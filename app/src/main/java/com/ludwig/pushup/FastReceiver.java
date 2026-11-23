@@ -12,7 +12,7 @@ import android.os.Build;
 
 import org.json.JSONObject;
 
-/** Fasting notifications ("2 hours left", "Goal reached!") and keeping the fasting widget fresh. */
+/** Fasting notifications ("Fast started", "Goal reached!") and keeping the fasting widget fresh. */
 public class FastReceiver extends BroadcastReceiver {
     static final String CHANNEL = "fasting";
     static final String SOON = "com.ludwig.pushup.FAST_SOON";
@@ -55,7 +55,6 @@ public class FastReceiver extends BroadcastReceiver {
         cancel(c, am, TICK, 43);
         if (cur <= 0) return;
         long end = cur + goal;
-        if (notif && goal > 3 * 3600000L && end - 2 * 3600000L > now) at(c, am, end - 2 * 3600000L, SOON, 41);
         if (notif && end > now) at(c, am, end, GOAL, 42);
         // Redraw the widget ring every 15 minutes while fasting.
         am.setInexactRepeating(AlarmManager.RTC, now + AlarmManager.INTERVAL_FIFTEEN_MINUTES, AlarmManager.INTERVAL_FIFTEEN_MINUTES,
@@ -79,19 +78,23 @@ public class FastReceiver extends BroadcastReceiver {
         long cur = s.optLong("cur", 0);
         if (cur <= 0) return;
         double g = s.optDouble("g", 16);
-        String title, text;
-        if (SOON.equals(a)) {
-            title = "2 hours left";
-            text = "Hang in there! Your " + hours(g) + " fast is almost done.";
-        } else if (GOAL.equals(a)) {
-            title = "Goal reached!";
-            text = "You fasted " + hours(g) + ". Great job! Open the app to end your fast.";
-        } else return;
+        if (!GOAL.equals(a)) return;
+        notifyNow(c, 42, "Goal reached!", "You fasted " + hours(g) + ". Great job! Open the app to end your fast.");
+    }
+
+    /** Right away when a fast starts (if notifications are on). */
+    static void started(Context c, JSONObject s) {
+        if (!s.optBoolean("notify", true)) return;
+        String end = s.optString("endTxt", "");
+        notifyNow(c, 41, "Fast started", "Goal " + hours(s.optDouble("g", 16)) + (end.isEmpty() ? "" : " · ends " + end) + ". You've got this!");
+    }
+
+    static void notifyNow(Context c, int id, String title, String text) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Fasting", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("Tells you when your fast is almost done and when you reach your goal");
+            ch.setDescription("Tells you when your fast starts and when you reach your goal");
             ch.enableVibration(true);
             nm.createNotificationChannel(ch);
         }
@@ -108,6 +111,6 @@ public class FastReceiver extends BroadcastReceiver {
                 .setAutoCancel(true)
                 .setPriority(Notification.PRIORITY_HIGH)
                 .setDefaults(Notification.DEFAULT_ALL);
-        try { nm.notify(SOON.equals(a) ? 41 : 42, b.build()); } catch (Exception ignored) { }
+        try { nm.notify(id, b.build()); } catch (Exception ignored) { }
     }
 }

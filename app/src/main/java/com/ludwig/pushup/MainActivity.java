@@ -102,6 +102,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void hcSettings() { health.openSettings(); }
         @JavascriptInterface public void hcRefresh() { health.refresh(); }
         @JavascriptInterface public void hcWorkout(String json) { health.writeWorkout(json); }
+        @JavascriptInterface public void hcWater(String json) { health.writeWater(json); }
+        /** Opens another app (Samsung Health). Returns false when it is not installed. */
+        @JavascriptInterface public boolean openApp(String pkg) {
+            final Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            runOnUiThread(new Runnable() { public void run() { try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } } });
+            return true;
+        }
         @JavascriptInterface public String hcSteps() { return String.valueOf(HealthBridge.shownToday(MainActivity.this)); }
 
         /** Fasting state from the page: schedules the "2 hours left" / "Goal reached!" alerts and updates the fasting widget. */
@@ -110,6 +118,7 @@ public class MainActivity extends Activity {
             ReminderReceiver.prefs(MainActivity.this).edit().putString("fast", json).apply();
             FastReceiver.schedule(MainActivity.this);
             FastWidget.updateAll(MainActivity.this);
+            try { org.json.JSONObject o = new org.json.JSONObject(json); if (o.optBoolean("started", false)) FastReceiver.started(MainActivity.this, o); } catch (Exception ignored) { }
         }
 
         @JavascriptInterface

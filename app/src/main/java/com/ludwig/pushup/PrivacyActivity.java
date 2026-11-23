@@ -17,10 +17,10 @@ public class PrivacyActivity extends Activity {
         t.setTextColor(Color.WHITE);
         t.setTextSize(16);
         t.setText("Pump It Up and your health data\n\n"
-                + "Pump It Up reads your steps, body weight and heart rate from Health Connect only to show them inside the app "
-                + "(today's steps, a steps chart, heart rate, and your body weight chart).\n\n"
+                + "Pump It Up reads your steps, walking distance, walks, body weight and heart rate from Health Connect only to show them inside the app "
+                + "(today's steps, the Walking section, heart rate, and your body weight chart).\n\n"
                 + "It writes your finished workouts (push-ups, bench press, dumbbell and your own exercises) to Health Connect "
-                + "so they also appear in Samsung Health.\n\n"
+                + "so they also appear in Samsung Health, and the glasses of water you log.\n\n"
                 + "The step counter permission is used to show your steps live while the app is open.\n\n"
                 + "Nothing is sold or shared with anyone. The data stays on your phone, plus your own Google Drive if you turned on Drive sync.\n\n"
                 + "You can turn any of this off at any time in Settings > Health Connect > App permissions > Pump It Up.");

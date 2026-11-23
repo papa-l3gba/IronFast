@@ -36,8 +36,11 @@ public class HealthBridge implements SensorEventListener {
     static final String P_WEIGHT = "android.permission.health.READ_WEIGHT";
     static final String P_HR = "android.permission.health.READ_HEART_RATE";
     static final String P_EXERCISE = "android.permission.health.WRITE_EXERCISE";
+    static final String P_DIST = "android.permission.health.READ_DISTANCE";
+    static final String P_RDEX = "android.permission.health.READ_EXERCISE";
+    static final String P_WATER = "android.permission.health.WRITE_HYDRATION";
     static final String P_ACT = "android.permission.ACTIVITY_RECOGNITION";
-    static final String[] HEALTH = {P_STEPS, P_WEIGHT, P_HR, P_EXERCISE};
+    static final String[] HEALTH = {P_STEPS, P_WEIGHT, P_HR, P_EXERCISE, P_DIST, P_RDEX, P_WATER};
 
     private final MainActivity a;
     private boolean listening = false;
@@ -63,6 +66,8 @@ public class HealthBridge implements SensorEventListener {
             o.put("all", HEALTH.length);
             o.put("steps", supported() && has(a, P_STEPS));
             o.put("write", supported() && has(a, P_EXERCISE));
+            o.put("water", supported() && has(a, P_WATER));
+            o.put("walk", supported() && has(a, P_DIST) && has(a, P_RDEX));
             o.put("act", hasAct(a));
             o.put("sensor", sensor(a) != null);
             o.put("live", shownToday(a));
@@ -148,6 +153,12 @@ public class HealthBridge implements SensorEventListener {
         try { Api.write(this, new JSONObject(json)); } catch (Throwable ignored) { }
     }
 
+    /** Today's water: one Health Connect record per day, replaced each time the number of glasses changes. */
+    void writeWater(String json) {
+        if (!supported() || !has(a, P_WATER)) return;
+        try { Api.water(this, new JSONObject(json)); } catch (Throwable ignored) { }
+    }
+
     // ---------- live steps ----------
 
     static Sensor sensor(Context c) {
@@ -220,17 +231,17 @@ public class HealthBridge implements SensorEventListener {
             final java.util.concurrent.Executor ex = a.getMainExecutor();
             final JSONObject out = new JSONObject();
             final ArrayList<String> errs = new ArrayList<>();
-            final AtomicInteger left = new AtomicInteger(3);
+            final AtomicInteger left = new AtomicInteger(5);
             final Runnable done = new Runnable() {
                 public void run() { if (left.decrementAndGet() == 0) hb.send(out, errs.isEmpty() ? null : errs.get(0)); }
             };
             ZoneId z = ZoneId.systemDefault();
             final LocalDate today = LocalDate.now();
 
-            // Steps per day, last 14 days
+            // Steps per day, last 60 days
             if (has(a, P_STEPS)) {
                 android.health.connect.LocalTimeRangeFilter f = new android.health.connect.LocalTimeRangeFilter.Builder()
-                        .setStartTime(today.minusDays(13).atStartOfDay()).setEndTime(today.plusDays(1).atStartOfDay()).build();
+                        .setStartTime(today.minusDays(59).atStartOfDay()).setEndTime(today.plusDays(1).atStartOfDay()).build();
                 android.health.connect.AggregateRecordsRequest<Long> rq = new android.health.connect.AggregateRecordsRequest.Builder<Long>(f)
                         .addAggregationType(android.health.connect.datatypes.StepsRecord.STEPS_COUNT_TOTAL).build();
                 m.aggregateGroupByPeriod(rq, Period.ofDays(1), ex,
@@ -252,6 +263,61 @@ public class HealthBridge implements SensorEventListener {
                             }
                             public void onError(android.health.connect.HealthConnectException e) { errs.add("steps: " + e.getMessage()); done.run(); }
                         });
+            } else done.run();
+
+            // Walking distance per day (meters), last 60 days
+            if (has(a, P_DIST)) {
+                android.health.connect.LocalTimeRangeFilter f = new android.health.connect.LocalTimeRangeFilter.Builder()
+                        .setStartTime(today.minusDays(59).atStartOfDay()).setEndTime(today.plusDays(1).atStartOfDay()).build();
+                android.health.connect.AggregateRecordsRequest<android.health.connect.datatypes.units.Length> rq =
+                        new android.health.connect.AggregateRecordsRequest.Builder<android.health.connect.datatypes.units.Length>(f)
+                                .addAggregationType(android.health.connect.datatypes.DistanceRecord.DISTANCE_TOTAL).build();
+                m.aggregateGroupByPeriod(rq, Period.ofDays(1), ex,
+                        new android.os.OutcomeReceiver<List<android.health.connect.AggregateRecordsGroupedByPeriodResponse<android.health.connect.datatypes.units.Length>>, android.health.connect.HealthConnectException>() {
+                            public void onResult(List<android.health.connect.AggregateRecordsGroupedByPeriodResponse<android.health.connect.datatypes.units.Length>> r) {
+                                try {
+                                    JSONObject d = new JSONObject();
+                                    for (android.health.connect.AggregateRecordsGroupedByPeriodResponse<android.health.connect.datatypes.units.Length> g : r) {
+                                        android.health.connect.datatypes.units.Length n = g.get(android.health.connect.datatypes.DistanceRecord.DISTANCE_TOTAL);
+                                        if (n != null) d.put(g.getStartTime().toLocalDate().toString(), Math.round(n.getInMeters()));
+                                    }
+                                    out.put("dist", d);
+                                } catch (Exception ignored) { }
+                                done.run();
+                            }
+                            public void onError(android.health.connect.HealthConnectException e) { errs.add("distance: " + e.getMessage()); done.run(); }
+                        });
+            } else done.run();
+
+            // Walks (walking and hiking sessions from Samsung Health), last 60 days
+            if (has(a, P_RDEX)) {
+                android.health.connect.TimeInstantRangeFilter f = new android.health.connect.TimeInstantRangeFilter.Builder()
+                        .setStartTime(today.minusDays(59).atStartOfDay(z).toInstant()).setEndTime(Instant.now().plus(1, ChronoUnit.MINUTES)).build();
+                android.health.connect.ReadRecordsRequestUsingFilters<android.health.connect.datatypes.ExerciseSessionRecord> rq =
+                        new android.health.connect.ReadRecordsRequestUsingFilters.Builder<>(android.health.connect.datatypes.ExerciseSessionRecord.class)
+                                .setTimeRangeFilter(f).setPageSize(1000).build();
+                m.readRecords(rq, ex, new android.os.OutcomeReceiver<android.health.connect.ReadRecordsResponse<android.health.connect.datatypes.ExerciseSessionRecord>, android.health.connect.HealthConnectException>() {
+                    public void onResult(android.health.connect.ReadRecordsResponse<android.health.connect.datatypes.ExerciseSessionRecord> r) {
+                        try {
+                            JSONArray w = new JSONArray();
+                            for (android.health.connect.datatypes.ExerciseSessionRecord x : r.getRecords()) {
+                                int t = x.getExerciseType();
+                                if (t != android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_WALKING
+                                        && t != android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_HIKING) continue;
+                                JSONObject o = new JSONObject();
+                                o.put("s", x.getStartTime().toEpochMilli());
+                                o.put("e", x.getEndTime().toEpochMilli());
+                                o.put("hike", t == android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_HIKING);
+                                CharSequence ti = x.getTitle();
+                                if (ti != null) o.put("title", ti.toString());
+                                w.put(o);
+                            }
+                            out.put("walks", w);
+                        } catch (Exception ignored) { }
+                        done.run();
+                    }
+                    public void onError(android.health.connect.HealthConnectException e) { errs.add("walks: " + e.getMessage()); done.run(); }
+                });
             } else done.run();
 
             // Body weight, last 90 days
@@ -340,7 +406,8 @@ public class HealthBridge implements SensorEventListener {
             if (end - start < 60000) start = end - 60000;
             String ex = w.optString("ex", "push");
             boolean weighted = w.optDouble("lbs", 0) > 0;
-            int type = "push".equals(ex) ? android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS
+            int type = "walk".equals(ex) ? android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_WALKING
+                    : "push".equals(ex) ? android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS
                     : weighted ? android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_WEIGHTLIFTING
                     : android.health.connect.datatypes.ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING;
             String name = w.optString("name", "Workout");
@@ -348,6 +415,7 @@ public class HealthBridge implements SensorEventListener {
             notes.append(w.optInt("reps")).append(" reps in ").append(w.optInt("sets")).append(w.optInt("sets") == 1 ? " set" : " sets");
             if (weighted) notes.append(" · ").append(w.optString("lbsTxt", String.valueOf(w.optDouble("lbs")))).append(" lbs");
             notes.append(" · Pump It Up");
+            if (w.has("notes")) { notes.setLength(0); notes.append(w.optString("notes")); }
             android.health.connect.datatypes.Metadata md = new android.health.connect.datatypes.Metadata.Builder()
                     .setClientRecordId("pumpitup-" + ex + "-" + start).setClientRecordVersion(1).build();
             ZoneId z = ZoneId.systemDefault();
@@ -356,11 +424,70 @@ public class HealthBridge implements SensorEventListener {
                     .setStartZoneOffset(z.getRules().getOffset(Instant.ofEpochMilli(start)))
                     .setEndZoneOffset(z.getRules().getOffset(Instant.ofEpochMilli(end)))
                     .setTitle(name).setNotes(notes.toString()).build();
+            int reps = w.optInt("reps", 0);
+            android.health.connect.datatypes.ExerciseSessionRecord withReps = null;
+            if (reps > 0 && !"walk".equals(ex)) {
+                try {
+                    int seg = "bench".equals(ex) ? android.health.connect.datatypes.ExerciseSegmentType.EXERCISE_SEGMENT_TYPE_BENCH_PRESS
+                            : android.health.connect.datatypes.ExerciseSegmentType.EXERCISE_SEGMENT_TYPE_OTHER_WORKOUT;
+                    List<android.health.connect.datatypes.ExerciseSegment> segs = new ArrayList<>();
+                    segs.add(new android.health.connect.datatypes.ExerciseSegment.Builder(Instant.ofEpochMilli(start), Instant.ofEpochMilli(end), seg)
+                            .setRepetitionsCount(reps).build());
+                    withReps = new android.health.connect.datatypes.ExerciseSessionRecord.Builder(md, Instant.ofEpochMilli(start), Instant.ofEpochMilli(end), type)
+                            .setStartZoneOffset(z.getRules().getOffset(Instant.ofEpochMilli(start)))
+                            .setEndZoneOffset(z.getRules().getOffset(Instant.ofEpochMilli(end)))
+                            .setTitle(name).setNotes(notes.toString()).setSegments(segs).build();
+                } catch (Throwable t) { withReps = null; }
+            }
+            insert(hb, m, withReps != null ? withReps : r, withReps != null ? r : null);
+        }
+
+        /** Insert a record; if Health Connect refuses it and there is a simpler version, try that one. */
+        static void insert(final HealthBridge hb, final android.health.connect.HealthConnectManager m,
+                           android.health.connect.datatypes.Record r, final android.health.connect.datatypes.Record plain) {
             List<android.health.connect.datatypes.Record> list = new ArrayList<>();
             list.add(r);
             m.insertRecords(list, hb.a.getMainExecutor(), new android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException>() {
                 public void onResult(android.health.connect.InsertRecordsResponse res) { hb.a.js("window.__hc&&window.__hc('wrote','')"); }
-                public void onError(android.health.connect.HealthConnectException e) { hb.a.js("window.__hc&&window.__hc('wrotefail'," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
+                public void onError(android.health.connect.HealthConnectException e) {
+                    if (plain != null) { insert(hb, m, plain, null); return; }
+                    hb.a.js("window.__hc&&window.__hc('wrotefail'," + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+                }
+            });
+        }
+
+        static void water(final HealthBridge hb, JSONObject w) {
+            final android.health.connect.HealthConnectManager m = hb.a.getSystemService(android.health.connect.HealthConnectManager.class);
+            if (m == null) return;
+            String day = w.optString("day", LocalDate.now().toString());
+            int n = w.optInt("n", 0);
+            double ml = w.optDouble("ml", 250);
+            String id = "pumpitup-water-" + day;
+            ZoneId z = ZoneId.systemDefault();
+            if (n <= 0) {
+                List<android.health.connect.RecordIdFilter> ids = new ArrayList<>();
+                ids.add(android.health.connect.RecordIdFilter.fromClientRecordId(android.health.connect.datatypes.HydrationRecord.class, id));
+                m.deleteRecords(ids, hb.a.getMainExecutor(), new android.os.OutcomeReceiver<Void, android.health.connect.HealthConnectException>() {
+                    public void onResult(Void v) { }
+                    public void onError(android.health.connect.HealthConnectException e) { }
+                });
+                return;
+            }
+            Instant s = LocalDate.parse(day).atStartOfDay(z).toInstant();
+            Instant e = Instant.now();
+            Instant dayEnd = LocalDate.parse(day).plusDays(1).atStartOfDay(z).toInstant().minusSeconds(1);
+            if (e.isAfter(dayEnd)) e = dayEnd;
+            if (!e.isAfter(s)) e = s.plusSeconds(60);
+            android.health.connect.datatypes.Metadata md = new android.health.connect.datatypes.Metadata.Builder()
+                    .setClientRecordId(id).setClientRecordVersion(System.currentTimeMillis()).build();
+            android.health.connect.datatypes.HydrationRecord r = new android.health.connect.datatypes.HydrationRecord.Builder(
+                    md, s, e, android.health.connect.datatypes.units.Volume.fromLiters(n * ml / 1000.0))
+                    .setStartZoneOffset(z.getRules().getOffset(s)).setEndZoneOffset(z.getRules().getOffset(e)).build();
+            List<android.health.connect.datatypes.Record> list = new ArrayList<>();
+            list.add(r);
+            m.insertRecords(list, hb.a.getMainExecutor(), new android.os.OutcomeReceiver<android.health.connect.InsertRecordsResponse, android.health.connect.HealthConnectException>() {
+                public void onResult(android.health.connect.InsertRecordsResponse res) { }
+                public void onError(android.health.connect.HealthConnectException ex) { }
             });
         }
     }
