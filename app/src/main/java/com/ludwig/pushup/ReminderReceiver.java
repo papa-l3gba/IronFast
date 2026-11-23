@@ -104,7 +104,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 : "A few sets today? Push-ups, bench press or dumbbells.";
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("Time to pump it up 💪")
+                .setContentTitle("Time to train 💪")
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setAutoCancel(true)

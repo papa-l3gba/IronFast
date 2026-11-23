@@ -414,7 +414,7 @@ public class HealthBridge implements SensorEventListener {
             StringBuilder notes = new StringBuilder();
             notes.append(w.optInt("reps")).append(" reps in ").append(w.optInt("sets")).append(w.optInt("sets") == 1 ? " set" : " sets");
             if (weighted) notes.append(" · ").append(w.optString("lbsTxt", String.valueOf(w.optDouble("lbs")))).append(" lbs");
-            notes.append(" · Pump It Up");
+            notes.append(" · IronFast");
             if (w.has("notes")) { notes.setLength(0); notes.append(w.optString("notes")); }
             android.health.connect.datatypes.Metadata md = new android.health.connect.datatypes.Metadata.Builder()
                     .setClientRecordId("pumpitup-" + ex + "-" + start).setClientRecordVersion(1).build();
