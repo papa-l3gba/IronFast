@@ -479,6 +479,54 @@ header h1{flex:none;white-space:nowrap}
 .fgbox .fgoal .mini{flex:none;padding:8px 13px}
 .fagl{font-size:26px;font-weight:900;color:#22c55e;margin:2px 0 2px;font-variant-numeric:tabular-nums}
 .fagx{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:-2px}
+/* ---- v25: fasting notifications, water, weight & fasting, weekly summary, level-up ---- */
+.fnt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 14px;border-radius:16px;background:#0d0f0e;border:1px solid var(--line);font-size:13px;color:var(--txt);cursor:pointer}
+.fnt span{display:flex;align-items:center;gap:8px}
+.fnt svg{color:#22c55e;flex:none}
+.sw2{width:44px;height:26px;border-radius:26px;background:#26262e;position:relative;transition:background .25s;flex:none}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+.sw2.on{background:#22c55e}.sw2.on::after{transform:translateX(18px)}
+.wgl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:4px}
+.wg{aspect-ratio:3/4;cursor:pointer;position:relative}
+.wg{display:grid;place-items:center}.wg svg{width:84%;height:100%;overflow:visible}
+.wg .wo{fill:none;stroke:#2a3b47;stroke-width:1.6}
+.wg.on .wo{stroke:#38bdf8}
+.wg .wf{fill:#38bdf8;opacity:0;transform-origin:50% 100%;transform:scaleY(0);transition:transform .45s cubic-bezier(.2,1.3,.35,1),opacity .3s}
+.wg.on .wf{opacity:.85;transform:scaleY(1)}
+.wg:active{transform:scale(.9)}
+#wCard .calh .ico{color:#38bdf8}
+#wNow b{color:#38bdf8}
+#wPlus{background:#38bdf8;border-color:#38bdf8}
+#fwChart svg{width:100%;height:150px;display:block}
+.fwl{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--dim);margin-top:4px}
+.fwl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#fwCard .rem input{width:110px}
+#wkDlg,#upDlg{position:fixed;inset:0;z-index:43;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.82);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#wkDlg.show,#upDlg.show{opacity:1;visibility:visible;transition:opacity .3s}
+.wkc{width:min(360px,100%);background:linear-gradient(170deg,#17171f 0%,#0b0b0e 100%);border:1px solid rgba(255,255,255,.09);border-radius:30px;padding:22px 18px 16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07);transform:translateY(30px) scale(.94);opacity:0;transition:transform .55s cubic-bezier(.2,1.3,.35,1),opacity .3s}
+.show>.wkc{transform:none;opacity:1}
+.wkc h2{margin:0;font-size:24px;font-weight:900;text-align:center}
+.wkc .wks{text-align:center;color:var(--dim);font-size:13px;margin:4px 0 14px}
+.wkg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wkg div{background:#101016;border:1px solid var(--line);border-radius:18px;padding:12px;animation:fadeUp .5s ease-out backwards}
+.wkg div:nth-child(2){animation-delay:.08s}.wkg div:nth-child(3){animation-delay:.16s}.wkg div:nth-child(4){animation-delay:.24s}
+.wkg b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.wkg span{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.wkg small{display:block;font-size:11px;font-weight:700;margin-top:2px}
+.up{color:#2ee6a6}.dn{color:#ff6b7a}
+.wkx{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.wkx div{display:flex;align-items:center;gap:8px;font-size:13px}
+.wkx i{width:10px;height:10px;border-radius:4px;flex:none}
+.wkx b{margin-left:auto;font-variant-numeric:tabular-nums}
+.wkb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.wkb .bm{width:42px;height:42px}.wkb .bm svg{width:20px;height:20px}
+.upc{text-align:center}
+.upc .upi{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4ff0bd,#0e7a57 75%);box-shadow:0 10px 30px -8px #2ee6a6;animation:bPop .8s cubic-bezier(.2,1.6,.35,1) both}
+.upc .upi svg{width:42px;height:42px;color:#fff}
+.upc h2{margin:0 0 6px}
+.upc p{margin:0 0 4px;color:var(--dim);font-size:15px}
+.upc .upn{font-size:34px;font-weight:900;margin:8px 0 2px;color:var(--acc)}
+#wkCard .wkg div{animation:none}
 </style>
 </head>
 <body>
@@ -544,6 +592,10 @@ header h1{flex:none;white-space:nowrap}
     <div class="days" id="days"></div>
     <div class="detail" id="detail">Tap a day</div>
     <div class="leg" id="leg"></div>
+  </div>
+  <div class="cal" id="wkCard">
+    <div class="calh"><strong>This week</strong><span class="bwn" id="wkRng"></span></div>
+    <div id="wkBody"></div>
   </div>
   <div class="cal" id="bdgCard">
     <div class="calh"><strong>Badges</strong><span class="bwn" id="bCount"></span></div>
@@ -614,6 +666,18 @@ header h1{flex:none;white-space:nowrap}
       <div class="fgoal" id="fGoal"></div></div>
     <div class="eb"><button class="btn go" id="fGo">START FAST</button></div>
     <button class="fearly" id="fEarly"></button>
+    <div class="fnt" id="fNt"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notify me 2h before and at my goal</span><i class="sw2"></i></div>
+  </div>
+  <div class="cal" id="wCard">
+    <div class="calh"><strong><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S5.5 9.6 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 9.6 12 2.7 12 2.7z"/></svg></i>Water today</strong><span class="bwn" id="wNow"></span></div>
+    <div class="wgl" id="wGlasses"></div>
+    <div class="eb"><button class="mini" id="wMinus">−</button><button class="mini pri" id="wPlus">+ 1 glass</button></div>
+  </div>
+  <div class="cal" id="fwCard">
+    <div class="calh"><strong>Weight &amp; fasting</strong><span class="bwn" id="fwNow"></span></div>
+    <div id="fwChart"></div>
+    <div class="fwl"><span><i style="background:#e5fbe9"></i>Weight</span><span><i style="background:#22c55e;opacity:.6"></i>Hours fasted</span></div>
+    <div class="rem"><input type="number" id="fwIn" inputmode="decimal" step="0.1" min="0" placeholder="lbs"><button class="mini pri" id="fwSave">Save weight</button></div>
   </div>
   <div class="tiles" id="fTiles">
     <div class="tile hot"><b id="ft-streak">0</b><span>Day streak</span></div>
@@ -648,6 +712,8 @@ header h1{flex:none;white-space:nowrap}
   <div class="cbr" id="cbR"><button data-f="3" style="--fc:#ff5a4e"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L17.2 10.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Hard</b></button><button data-f="2" style="--fc:#ffc53d"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L12 8.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Normal</b></button><button data-f="1" style="--fc:#2ee6a6"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17L6.8 10.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span><b>Easy</b></button></div></div>
   <div class="tap" id="cbSkip">Skip</div>
 </div></div>
+<div id="wkDlg"><div class="wkc" id="wkIn"></div></div>
+<div id="upDlg"><div class="wkc" id="upIn"></div></div>
 <div id="bdg"><div id="bdgIn"></div></div>
 <div id="toast" onclick="this.classList.remove('show')"></div>
 <script>
@@ -946,7 +1012,7 @@ function renderStats(){
     else if(cs.length>1){var gr=[],w=100/cs.length;cs.forEach(function(col,i){gr.push(col+' '+(i*w)+'% '+((i+1)*w)+'%')});c.style.background='linear-gradient(135deg,'+gr.join(',')+')'}
     c.addEventListener('click',function(){selK=k;editing=false;delArm=false;renderStats()});g.appendChild(c)})(n)}
   if(calAnim){calAnim=false;g.classList.remove('anim');void g.offsetWidth;g.classList.add('anim')}
-  renderDetail();renderFeel();if(typeof renderBadges==='function')renderBadges();
+  renderDetail();renderFeel();if(typeof renderBadges==='function')renderBadges();if(typeof renderWkCard==='function')renderWkCard();
 }
 function doneOn(k){return ORDER.filter(function(x){var e=LOGS[x][k];return e&&e.r>0})}
 function daySum(x,s){var E=EX[x];return s.r+' '+E.unit+' · '+s.s+' set'+(s.s===1?'':'s')+(typeof s.L==='number'?' · left '+s.L+' / right '+s.R:'')+(s.w?' · up to '+fmtKg(s.w)+' lbs':'')+(s.b?' · best set '+s.b:'')+(s.t?' · '+fmt(s.t)+' active':'')+(FEEL[s.f]?' '+feelPill(s.f):'')}
@@ -1243,6 +1309,8 @@ function countTiles(){document.querySelectorAll('.tile b').forEach(function(b,i)
   (function f(){var k=Math.min(1,(performance.now()-t0)/d),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e)+suf;if(k<1)requestAnimationFrame(f);else b.textContent=t})()})}
 window.__back=function(){
   if($('bdg').classList.contains('show')){$('bdg').click();return true}
+  if($('wkDlg').classList.contains('show')){$('wkDlg').classList.remove('show');return true}
+  if($('upDlg').classList.contains('show')){$('upDlg').classList.remove('show');upX=null;return true}
   if($('celeb').classList.contains('show')){closeCeleb(0);return true}
   if($('exDlg').classList.contains('show')){$('exDlg').classList.remove('show');return true}
   if($('toast').classList.contains('show')){$('toast').classList.remove('show');return true}
@@ -1268,7 +1336,7 @@ function showCeleb(){if(st.ph!=='done')return;var E=EX[st.fx]||EX[ex],L=LOGS[st.
   [523,659,784,1047,1319].forEach(function(f,i){setTimeout(function(){beep(f,.2,.16)},300+i*110)});setTimeout(function(){vib([40,40,40,40,120])},1150)}
 function closeCeleb(f){if(!celebOpen)return;celebOpen=false;$('celeb').classList.remove('show');
   if(f){var L=LOGS[st.fx],e=L&&st.dk&&L[st.dk];if(e){e.f=f;e.m=Date.now();try{localStorage.setItem(EX[st.fx].lk,JSON.stringify(L))}catch(x){}pushStats();syncSoon();autoBackup();if($('stats').classList.contains('show'))renderStats()}}
-  if(st.ph==='done'&&st.fx===ex){workoutRecord();}checkBadgesSoon()}
+  if(st.ph==='done'&&st.fx===ex){workoutRecord();}checkBadgesSoon();if(f===1&&st.fx)upCheck(st.fx)}
 $('cbR').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!celebOpen||this.classList.contains('picked'))return;var f=+b.getAttribute('data-f');
   b.classList.add('on');this.classList.add('picked');vib(25);beep(f===3?520:f===2?700:900,.18,.2);
   $('cbM').textContent=f===3?'Tough one! Rest well, you earned it.':f===2?'Solid! Right where you should be.':'Too easy? Time to level up.';
@@ -1296,7 +1364,7 @@ function fGoalUI(v){var g=v||FAST.g;$('fGV').textContent=fGLong(g);var r=$('fGR'
 var FSTAGES=[[0,'Blood sugar rising'],[4,'Blood sugar falling'],[8,'Blood sugar normal'],[12,'Fat burning'],[18,'Ketosis'],[24,'Deep ketosis'],[48,'Long fast']];
 var fvm=new Date();fvm.setDate(1);var fSel=dkey(new Date()),fEdit=null,fDelArm=null,fSheet=null,fCust=false;
 function fLive(){return FAST.list.filter(function(f){return !f.del})}
-function saveFast(){try{localStorage.setItem('pufast',JSON.stringify(FAST))}catch(e){}syncSoon();renderToday();fTimer();checkBadgesSoon()}
+function saveFast(){try{localStorage.setItem('pufast',JSON.stringify(FAST))}catch(e){}syncSoon();renderToday();fTimer();checkBadgesSoon();fPush()}
 function fH(ms){return ms/3600000}
 function fGT(g){var d=Math.floor(g/24),h=Math.round((g-d*24)*10)/10;return d?(d+(d===1?' day':' days')+(h?' '+h+'h':'')):h+'h'}
 function fGS(g){var d=Math.floor(g/24),h=Math.round((g-d*24)*10)/10;return d?d+'d'+(h?' '+h+'h':''):h+'h'}
@@ -1354,7 +1422,7 @@ function renderFastTop(){
   var e=$('fEarly');e.style.display=fSheet?'none':'';e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+(on?'Change start time':'I started earlier · set my start time');
 }
 function fLast(){var l=fLive();if(!l.length)return '0:00';var e=Math.max.apply(null,l.map(function(f){return f.e}));var m=Math.max(0,Math.floor((fNow()-e)/60000));return Math.floor(m/60)+':'+pad(m%60)}
-function renderFast(){renderFastTop();
+function renderFast(){renderFastTop();renderWater();renderFW();renderNotif();
   var L=fLive(),now=new Date(),tk=dkey(now);
   var okDay={};L.forEach(function(f){if(f.e-f.s>=f.g*3600000)okDay[dkey(new Date(f.e))]=1});
   var s=0,d=new Date(now);if(!okDay[tk])d.setDate(d.getDate()-1);while(okDay[dkey(d)]){s++;d.setDate(d.getDate()-1)}
@@ -1378,7 +1446,7 @@ function renderFastDetail(){var d=$('fDetail'),k=fSel,fs=fOn(k),dt=new Date(k+'T
   fs.forEach(function(f){var ok=f.e-f.s>=f.g*3600000;h+='<div class="dl"><i style="background:'+(ok?'#22c55e':'#14532d')+'"></i><div><b>'+fDur(f.e-f.s)+'</b> of '+fGT(f.g)+' goal'+(ok?' ✓':'')+'<br>'+fDay(f.s)+' '+fHM(f.s)+' → '+fDay(f.e)+' '+fHM(f.e)+' <button class="mini" style="padding:4px 10px;font-size:12px;margin-left:4px" data-ed="'+f.id+'">Edit</button></div></div>'});
   h+='<div class="eb"><button class="mini" id="fAdd">Add a fast</button></div>';d.innerHTML=h}
 function openFast(){fEdit=null;fSheet=null;fCust=false;fSel=dkey(new Date());fvm=new Date();fvm.setDate(1);renderFast();openPanel('fast');$('fDays').classList.remove('anim');void $('fDays').offsetWidth;$('fDays').classList.add('anim');countTiles()}
-function fStart(ms){FAST.cur=ms;FAST.cm=Date.now();fSheet=null;vib([40,30,40]);toastMini('Fast started · goal '+fGT(FAST.g));saveFast();renderFast()}
+function fStart(ms){try{if(FAST.nt!==false&&window.Android&&Android.askNotify)Android.askNotify()}catch(e){}FAST.cur=ms;FAST.cm=Date.now();fSheet=null;vib([40,30,40]);toastMini('Fast started · goal '+fGT(FAST.g));saveFast();renderFast()}
 function fSaveEnd(s,e){var now=Date.now(),el=e-s,ok=el>=FAST.g*3600000;
   if(el>=60000)FAST.list.push({id:'f'+now.toString(36),s:s,e:e,g:FAST.g,m:now});
   FAST.cur=0;FAST.cm=now;fSheet=null;fSel=dkey(new Date(e));var d=new Date(e);fvm=new Date(d.getFullYear(),d.getMonth(),1);
@@ -1433,7 +1501,8 @@ var fT=0;function fTimer(){clearInterval(fT);fT=0;if(FAST.cur)fT=setInterval(fun
 $('todayPlan').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#fChip'))openFast()});
 function mergeFast(o){var n=0;if(!o||!o.list)return 0;
   o.list.forEach(function(f){if(!f||!f.id)return;var i=-1;FAST.list.forEach(function(d,j){if(d.id===f.id)i=j});if(i<0||(f.m||0)>(FAST.list[i].m||0)){if(i<0)FAST.list.push(f);else FAST.list[i]=f;n++}});
-  if((o.cm||0)>(FAST.cm||0)){FAST.cur=o.cur||0;FAST.g=o.g||FAST.g;FAST.cm=o.cm;n++}
+  if((o.cm||0)>(FAST.cm||0)){FAST.cur=o.cur||0;FAST.g=o.g||FAST.g;FAST.cm=o.cm;if(o.nt!==undefined)FAST.nt=o.nt;n++}
+  if(o.wt){FAST.wt=FAST.wt||{};for(var wk in o.wt){var a=o.wt[wk],b=FAST.wt[wk];if(a&&(!b||(a.m||0)>(b.m||0))){FAST.wt[wk]=a;n++}}}
   if(n){saveFast();if($('fast').classList.contains('show'))renderFast()}return n}
 fTimer();
 // ---- v24: badges. Earned ones are kept in 'pubadge' {id: time}; synced and backed up with everything else.
@@ -1494,6 +1563,79 @@ $('bGrid').addEventListener('click',function(e){var c=e.target.closest&&e.target
 function mergeBadges(o){var n=0;if(!o)return 0;for(var k in o)if(!BG[k]&&o[k]){BG[k]=o[k];n++}if(n)saveBG();return n}
 // First time: badges already earned from past workouts are given quietly, with one note.
 if(bFirst){checkBadges(true);saveBG();var bn=Object.keys(BG).length;if(bn)setTimeout(function(){toastMini('You already earned '+bn+' badge'+(bn===1?'':'s')+'! See them in Progress')},1800)}
+// ---- v25: fasting alerts + widget, water, weight & fasting chart, weekly summary, level-up after easy workouts
+// Tell the app about the fast, so it can notify "2 hours left" / "Goal reached!" and update the fasting widget.
+function fPush(){try{if(window.Android&&Android.fast)Android.fast(JSON.stringify({cur:FAST.cur||0,g:FAST.g,notify:FAST.nt!==false}))}catch(e){}}
+function renderNotif(){var on=FAST.nt!==false;$('fNt').querySelector('.sw2').classList.toggle('on',on)}
+$('fNt').addEventListener('click',function(){FAST.nt=FAST.nt===false;FAST.cm=Date.now();vib(8);if(FAST.nt)try{Android.askNotify()}catch(e){}saveFast();renderNotif();toastMini(FAST.nt?'You\'ll get a note 2h before and at your goal':'Fasting notes off')});
+// ---- water: glasses per day in FAST.wt = {day: {n, m}}
+var WG=8;
+function wToday(){var k=dkey(new Date());return (FAST.wt&&FAST.wt[k]&&FAST.wt[k].n)||0}
+function wSet(n){var k=dkey(new Date());FAST.wt=FAST.wt||{};FAST.wt[k]={n:Math.max(0,Math.min(30,n)),m:Date.now()};saveFast();renderWater();if(n===WG){confetti(['#38bdf8','#7dd3fc','#ffffff'],40);toastMini('Water goal done! 💧')}}
+var GLASS='<svg viewBox="0 0 30 40"><clipPath id="CLIP"><path d="M4 3h22l-2.6 33a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/></clipPath><rect class="wf" x="0" y="12" width="30" height="28" clip-path="url(#CLIP)"/><path class="wo" d="M4 3h22l-2.6 33a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/></svg>';
+function renderWater(){var n=wToday(),h='';for(var i=0;i<Math.max(WG,n);i++)h+='<div class="wg'+(i<n?' on':'')+'" data-w="'+(i+1)+'">'+GLASS.replace(/CLIP/g,'wc'+i)+'</div>';
+  $('wGlasses').innerHTML=h;$('wNow').innerHTML='<b>'+n+'</b> / '+WG+' glasses'}
+$('wGlasses').addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.wg');if(!g)return;var w=+g.getAttribute('data-w');vib(10);wSet(w===wToday()?w-1:w)});
+$('wPlus').addEventListener('click',function(){vib(10);wSet(wToday()+1)});
+$('wMinus').addEventListener('click',function(){vib(6);wSet(wToday()-1)});
+// ---- weight next to fasting: weight line and hours fasted per day (last 30 days)
+function renderFW(){var days=[],t=new Date();t.setHours(0,0,0,0);for(var i=29;i>=0;i--){var d=new Date(t);d.setDate(d.getDate()-i);days.push(dkey(d))}
+  var hrs={};fLive().forEach(function(f){var k=dkey(new Date(f.e));hrs[k]=Math.max(hrs[k]||0,fH(f.e-f.s))});
+  var ws=days.filter(function(k){return BW[k]&&BW[k].w>0}),allW=bwList(),lastW=allW.length?BW[allW[allW.length-1]].w:0;
+  $('fwNow').innerHTML=lastW?'<b>'+fmtKg(lastW)+'</b> lbs':'';
+  var X=function(i){return 10+i*(280/29)},mh=Math.max(24,Math.max.apply(null,days.map(function(k){return hrs[k]||0})));
+  var svg='<svg viewBox="0 0 300 150" preserveAspectRatio="none">';
+  days.forEach(function(k,i){var h=hrs[k]||0;if(h)svg+='<rect x="'+(X(i)-3.5).toFixed(1)+'" y="'+(140-h/mh*60).toFixed(1)+'" width="7" height="'+(h/mh*60).toFixed(1)+'" rx="2" fill="#22c55e" opacity=".55"/>'});
+  if(ws.length){var vals=ws.map(function(k){return BW[k].w}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);if(mx-mn<4){mn-=2;mx+=2}
+    var Y=function(v){return 14+(mx-v)/(mx-mn)*70};
+    svg+='<text x="2" y="12" fill="#7d7d88" font-size="9">'+fmtKg(mx)+'</text><text x="2" y="90" fill="#7d7d88" font-size="9">'+fmtKg(mn)+'</text>';
+    svg+='<polyline points="'+ws.map(function(k){return X(days.indexOf(k)).toFixed(1)+','+Y(BW[k].w).toFixed(1)}).join(' ')+'" fill="none" stroke="#e5fbe9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    ws.forEach(function(k){svg+='<circle cx="'+X(days.indexOf(k)).toFixed(1)+'" cy="'+Y(BW[k].w).toFixed(1)+'" r="3" fill="#e5fbe9"/>'});
+    if(ws.length>1){var df=Math.round((BW[ws[ws.length-1]].w-BW[ws[0]].w)*10)/10;$('fwNow').innerHTML+=' · <span class="'+(df<=0?'up':'dn')+'">'+(df>0?'+':'')+fmtKg(df)+'</span> in 30 days'}}
+  else svg+='<text x="150" y="60" fill="#7d7d88" font-size="11" text-anchor="middle">Add your weight below to see it here</text>';
+  svg+='<line x1="6" x2="294" y1="140.5" y2="140.5" stroke="#1b1b20"/></svg>';$('fwChart').innerHTML=svg}
+$('fwSave').addEventListener('click',function(){var v=parseFloat($('fwIn').value);if(!(v>0&&v<1500)){$('fwIn').focus();return}
+  BW[dkey(new Date())]={w:Math.round(v*10)/10,m:Date.now()};saveBW();$('fwIn').value='';vib(10);renderFW();toastMini('Weight saved');checkBadgesSoon()});
+// ---- weekly summary (Monday to Sunday): pops up on Sundays, and is always in Progress
+function wkStart(off){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-wd(d)+off*7);return d}
+function wkData(off){var a=wkStart(off),b=new Date(a);b.setDate(b.getDate()+7);var ka=dkey(a),kb=dkey(b),o={reps:0,days:0,per:{},fasts:0,fh:0,badges:[],w0:0,w1:0};
+  var dd={};ORDER.forEach(function(x){var L=LOGS[x];for(var k in L){if(k>=ka&&k<kb&&L[k]&&L[k].r>0){o.reps+=L[k].r;o.per[x]=(o.per[x]||0)+L[k].r;dd[k]=1}}});o.days=Object.keys(dd).length;
+  fLive().forEach(function(f){if(f.e>=a.getTime()&&f.e<b.getTime()){o.fasts++;o.fh+=fH(f.e-f.s)}});
+  BADGES.forEach(function(x){var t=BG[x[0]];if(t&&t>=a.getTime()&&t<b.getTime())o.badges.push(x)});
+  var bk=bwList(),inW=bk.filter(function(k){return k>=ka&&k<kb}),before=bk.filter(function(k){return k<ka});
+  if(inW.length){o.w1=BW[inW[inW.length-1]].w;o.w0=before.length?BW[before[before.length-1]].w:BW[inW[0]].w}
+  o.from=a;o.to=new Date(b.getTime()-86400000);return o}
+function pct(a,b){if(!a)return '';if(!b)return '<small class="up">new</small>';var p=Math.round((a-b)/b*100);return '<small class="'+(p>=0?'up':'dn')+'">'+(p>=0?'+':'')+p+'% vs last week</small>'}
+function wkHTML(off){var o=wkData(off),p=wkData(off-1),wd2=o.w1&&o.w0?Math.round((o.w1-o.w0)*10)/10:null;
+  var h='<div class="wkg"><div><b>'+fmtN(o.reps)+'</b><span>Reps</span>'+pct(o.reps,p.reps)+'</div><div><b>'+o.days+'<small style="display:inline;font-size:14px;color:var(--dim)"> / 7</small></b><span>Workout days</span>'+pct(o.days,p.days)+'</div>'+
+    '<div><b style="color:#22c55e">'+o.fasts+'</b><span>Fasts</span><small style="color:var(--dim)">'+(o.fasts?Math.round(o.fh/o.fasts*10)/10+'h average':'none yet')+'</small></div>'+
+    '<div><b>'+(o.w1?fmtKg(o.w1):'–')+'</b><span>Weight lbs</span>'+(wd2!==null&&wd2!==0?'<small class="'+(wd2<0?'up':'dn')+'">'+(wd2>0?'+':'')+fmtKg(wd2)+' this week</small>':'<small style="color:var(--dim)">'+(o.w1?'no change':'not logged')+'</small>')+'</div></div>';
+  var ex=ORDER.filter(function(x){return o.per[x]});if(ex.length)h+='<div class="wkx">'+ex.map(function(x){return '<div><i style="background:'+EX[x].acc+'"></i>'+esc(EX[x].name)+'<b>'+fmtN(o.per[x])+'</b></div>'}).join('')+'</div>';
+  if(o.badges.length)h+='<div class="wkb">'+o.badges.map(function(b){return bMedal(b,true)}).join('')+'</div>';
+  return h}
+function wkRange(off){var o=wkStart(off),e=new Date(o);e.setDate(e.getDate()+6);var f=function(d){return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};return f(o)+' – '+f(e)}
+function renderWkCard(){$('wkBody').innerHTML=wkHTML(0);$('wkRng').textContent=wkRange(0)}
+function showWeek(){var o=wkData(0);$('wkIn').innerHTML='<h2>Your week</h2><div class="wks">'+wkRange(0)+'</div>'+wkHTML(0)+'<div class="eb"><button class="mini pri" id="wkOk">'+(o.days>=3?'Great week! 💪':'Keep going!')+'</button></div>';
+  $('wkDlg').classList.add('show');vib([20,30,20]);if(o.days>=3)confetti([EX[ex].acc,'#22c55e','#ffd84f','#ffffff'],50)}
+$('wkDlg').addEventListener('click',function(e){if(e.target.id==='wkOk'||e.target===this)this.classList.remove('show')});
+function wkCheck(){var d=new Date();if(d.getDay()!==0)return;var k=dkey(d);try{if(localStorage.getItem('puwkseen')===k)return}catch(e){}
+  var o=wkData(0);if(!o.reps&&!o.fasts)return;
+  if(running()||celebOpen||$('bdg').classList.contains('show')){setTimeout(wkCheck,5000);return}
+  try{localStorage.setItem('puwkseen',k)}catch(e){}showWeek()}
+setTimeout(wkCheck,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(wkCheck,1500)});
+// ---- level-up: after 3 "Easy" ratings in a row for one exercise, offer a bit more
+var upX=null;
+function upCheck(x){var L=LOGS[x];if(!L)return;var ks=Object.keys(L).filter(function(k){return L[k]&&L[k].r>0&&L[k].f}).sort().slice(-3);
+  if(ks.length<3||!ks.every(function(k){return L[k].f===1}))return;
+  var seen={};try{seen=JSON.parse(localStorage.getItem('puup')||'{}')||{}}catch(e){}if(seen[x]===ks[2])return;seen[x]=ks[2];try{localStorage.setItem('puup',JSON.stringify(seen))}catch(e){}
+  var o=SET[x],cur=x==='push'?3+o.level*2:o.reps,nx=x==='push'?cur+2:cur+1;if(x==='push'?o.level>=LIM.level[1]:o.reps>=LIM.reps[1])return;
+  upX=x;$('upIn').innerHTML='<div class="upc"><div class="upi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div><h2>Too easy?</h2><p>Your last 3 '+esc(EX[x].name)+' workouts felt easy.</p><p>Go up to</p><div class="upn">'+nx+' reps</div><p style="font-size:13px">per set (now '+cur+')</p><div class="eb"><button class="mini pri" id="upY">Yes, go up</button><button class="mini" id="upN">Not now</button></div></div>';
+  setTimeout(function(){if(celebOpen||$('bdg').classList.contains('show')){setTimeout(function(){upCheck2()},1500);return}$('upDlg').classList.add('show');vib(20)},1600)}
+function upCheck2(){if(upX&&!$('upDlg').classList.contains('show')){if(celebOpen||$('bdg').classList.contains('show')){setTimeout(upCheck2,1500);return}$('upDlg').classList.add('show')}}
+$('upDlg').addEventListener('click',function(e){var id=e.target.id;if(id!=='upY'&&id!=='upN'&&e.target!==this)return;this.classList.remove('show');
+  if(id==='upY'&&upX){var o=SET[upX];if(upX==='push')o.level=Math.min(LIM.level[1],o.level+1);else o.reps=Math.min(LIM.reps[1],o.reps+1);
+    try{localStorage.setItem(EX[upX].sk,JSON.stringify(o))}catch(x){}if(upX===ex)renderSettings();syncSoon();vib([30,40,80]);toastMini('Level up! Now '+(upX==='push'?3+o.level*2:o.reps)+' reps per set')}upX=null});
+fPush();renderWater();
 renderTabs();applyTheme();renderSettings();renderTotal();ui();renderPlan();renderToday();pushStats();hcLoad();fitSoon();setTimeout(fitStage,300);
 if(DRV.on)setTimeout(cloudSync,1500);
 })();

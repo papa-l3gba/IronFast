@@ -104,6 +104,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void hcWorkout(String json) { health.writeWorkout(json); }
         @JavascriptInterface public String hcSteps() { return String.valueOf(HealthBridge.shownToday(MainActivity.this)); }
 
+        /** Fasting state from the page: schedules the "2 hours left" / "Goal reached!" alerts and updates the fasting widget. */
+        @JavascriptInterface
+        public void fast(String json) {
+            ReminderReceiver.prefs(MainActivity.this).edit().putString("fast", json).apply();
+            FastReceiver.schedule(MainActivity.this);
+            FastWidget.updateAll(MainActivity.this);
+        }
+
         @JavascriptInterface
         public void ding() { Chime.play(MainActivity.this); }
 

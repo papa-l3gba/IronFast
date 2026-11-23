@@ -55,6 +55,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         String a = intent.getAction();
+        try { FastReceiver.schedule(c); FastWidget.updateAll(c); } catch (Exception ignored) { }
         schedule(c); // boot, app update, or the reminder itself: set up the next one
         WidgetProvider.updateAll(c);
         if (!ACTION.equals(a)) return;
