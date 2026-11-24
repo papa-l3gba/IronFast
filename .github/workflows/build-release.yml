@@ -1,0 +1,79 @@
+# Builds the release-signed IronFast.apk and publishes it as the latest GitHub Release.
+# Runs on every push to main that changes the app, or by hand from the Actions tab.
+# The signing key comes from repository secrets (KEYSTORE_B64, KEYSTORE_PROPERTIES), never from git.
+name: Build and release IronFast
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - ".github/workflows/build-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Put the signing key where build.gradle looks for it (~/PumpItUp-keys)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
+            echo "::error::Signing key secrets are missing. Run the one-time setup command on the Mac."
+            exit 1
+          fi
+          mkdir -p ~/PumpItUp-keys
+          printf '%s\n' "$KEYSTORE_PROPERTIES" | tr -d '\r' > ~/PumpItUp-keys/keystore.properties
+          STORE=$(grep '^storeFile' ~/PumpItUp-keys/keystore.properties | cut -d= -f2- | tr -d ' ')
+          printf '%s' "$KEYSTORE_B64" | base64 -d > ~/PumpItUp-keys/"$STORE"
+          echo "STORE_PATH=$HOME/PumpItUp-keys/$STORE" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk IronFast.apk
+
+      - name: Check the APK is signed with the IronFast release key
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          GOT=$("$APKSIGNER" verify --print-certs IronFast.apk | grep -m1 'SHA-1 digest' | awk '{print $NF}' | tr 'a-f' 'A-F')
+          PASS=$(grep '^storePassword' ~/PumpItUp-keys/keystore.properties | cut -d= -f2- | sed 's/^ *//')
+          WANT=$(keytool -list -v -keystore "$STORE_PATH" -storepass "$PASS" | grep -m1 'SHA1:' | awk '{print $NF}' | tr -d ':')
+          echo "APK certificate SHA-1: $GOT"
+          if [ "$GOT" != "$WANT" ]; then echo "::error::APK is not signed with the release key"; exit 1; fi
+          case "$GOT" in 29C5*36F9) echo "Matches the IronFast release key (29:C5...36:F9)";; *) echo "::error::Unexpected key"; exit 1;; esac
+
+      - name: Publish as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -m1 'versionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')
+          TAG="v$VER"
+          # Re-publishing the same version replaces it, so the newest build is always "latest".
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" IronFast.apk --title "IronFast $VER" \
+            --notes "Built by GitHub from commit ${GITHUB_SHA::7}. Download IronFast.apk below and install it over the old app." \
+            --latest
