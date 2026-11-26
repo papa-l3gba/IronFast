@@ -581,7 +581,6 @@ header h1{flex:none;white-space:nowrap}
 html,body{background:#0d0f10}
 .card,.cal,.tile{border-color:rgba(255,255,255,.045)}
 .card{border-radius:24px}.cal{border-radius:26px}.tile{border-radius:24px}
-h1{font-size:19px;letter-spacing:.06em;color:var(--txt)}
 #stats,#settings,#fast,#walk{background-color:#0d0f10;background-repeat:no-repeat;background-attachment:local}
 #stats{background-image:radial-gradient(120% 340px at 50% 0,rgba(59,130,246,.22),transparent)}
 #settings{background-image:radial-gradient(120% 340px at 50% 0,rgba(148,163,184,.18),transparent)}
@@ -596,7 +595,7 @@ h1{font-size:19px;letter-spacing:.06em;color:var(--txt)}
 .hbg{position:absolute;left:0;right:0;top:0;height:560px;pointer-events:none;z-index:-1;background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.62),transparent 75%),radial-gradient(70% 260px at 95% 40px,rgba(120,140,60,.35),transparent 80%),linear-gradient(180deg,#2b2a17 0,#1a211d 220px,#121616 400px,#0d0f10 560px)}
 #home .hp{isolation:isolate}
 .hhd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px}
-.hname{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.hname{margin:0;font-size:22px;font-weight:800;letter-spacing:.24em;color:#fff}.hname b{color:var(--acc);font-weight:800}
 .hic{display:flex;gap:6px}
 .hib{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#f3f3f3;display:grid;place-items:center;cursor:pointer}
 .hib:active{background:rgba(255,255,255,.12)}
@@ -654,6 +653,26 @@ h1{font-size:19px;letter-spacing:.06em;color:var(--txt)}
 .hpill button.on{background:rgba(255,255,255,.12);color:#fff;font-weight:800}
 .hround{width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.06);background:rgba(36,38,42,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#4ade80;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .hround:active,.hpill button:active{transform:scale(.94)}
+
+.hexw{cursor:default}.hexw:active{transform:none}
+.hexl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hexl button{height:40px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:#22252a;color:#ececef;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.hexl button i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.hexl button.on{background:var(--pc);border-color:var(--pc);color:#000}.hexl button.on i{background:#000;opacity:.5}
+.hexl button.add{background:transparent;border:1.5px dashed rgba(255,255,255,.3);color:#fff}
+.hexl button:active{transform:scale(.95)}
+/* workout screen in the new theme */
+body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),transparent 75%) no-repeat,radial-gradient(70% 260px at 95% 40px,rgba(120,140,60,.28),transparent 80%) no-repeat,linear-gradient(180deg,#2b2a17 0,#1a211d 220px,#121616 400px,#0d0f10 560px) no-repeat,#0d0f10}
+.tabrow{padding:5px;border-radius:40px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.tabrow .tab{height:42px;border-radius:30px;border:0;background:transparent;color:#d6d6da;box-shadow:none}
+.tabrow .tab.on{background:var(--tc);color:#000;box-shadow:0 6px 20px -8px var(--tc)}
+.tabrow .tab.add{flex:0 0 42px;min-width:42px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff}
+#app .ibtn{border-radius:50%;border:0;background:rgba(255,255,255,.08)}
+.grid .card{background:#17191c;border:0;border-radius:26px}
+.grid .card::before{opacity:.22}
+.grid .step{border-radius:50%;border:0;background:#262930}
+.btn{border-radius:34px}
+.sec{background:rgba(36,38,42,.92);border:1px solid rgba(255,255,255,.06)}
 @media (max-width:370px){.hpill button{width:74px}.hart{width:92px;height:92px}.hbar i{width:13px}.hbars{gap:5px}.hbig{font-size:50px}}
 </style>
 </head>
@@ -887,7 +906,7 @@ h1{font-size:19px;letter-spacing:.06em;color:var(--txt)}
 <div id="upDlg"><div class="wkc" id="upIn"></div></div>
 <div id="bdg"><div id="bdgIn"></div></div>
 <div id="home" class="show"><div class="hp"><div class="hbg"></div>
-  <div class="hhd"><h2 class="hname">IronFast</h2><div class="hic">
+  <div class="hhd"><h2 class="hname">IRON<b>FAST</b></h2><div class="hic">
     <button class="hib" data-go="badges" aria-label="Badges"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></button>
     <button class="hib" data-go="set" aria-label="Settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
   </div></div>
@@ -896,10 +915,10 @@ h1{font-size:19px;letter-spacing:.06em;color:var(--txt)}
     <button data-go="work" aria-label="Workout"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></button>
     <button data-go="fast" aria-label="Fasting"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.6c-1.4-1.1-3-1.5-4.6-1C4.9 7.4 3.8 10.4 4.4 13.5c.6 3.4 2.9 7.1 5.3 7.1.9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.4 0 4.7-3.7 5.3-7.1.6-3.1-.5-6.1-3-6.9-1.6-.5-3.2-.1-4.6 1z"/><path d="M12 7.6V4.6"/><path d="M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z"/></svg></button>
     <button data-go="walk" aria-label="Walking"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 13l2-4 4 1 3 3M11 15l-1-4"/></svg></button>
-    <button data-go="water" aria-label="Water"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7S5.5 9.6 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 9.6 12 2.7 12 2.7z"/></svg></button>
     <button data-go="prog" aria-label="Progress"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
   </div>
   <div class="hpromo" data-go="work" id="hPromo"></div>
+  <div class="ht hexw"><h4>My workouts</h4><div class="hexl" id="hEx"></div></div>
   <div class="ht" data-go="prog" id="hWeek"></div>
   <div class="hgrid">
     <div class="ht" data-go="fast" id="hFast"></div>
@@ -1933,6 +1952,9 @@ function renderHome(){if(!$('home'))return;var now=new Date(),tk=dkey(now),E=EX[
   else if(today>0){t='Done today: '+today.toLocaleString()+' reps';sub='Great job! '+E.name+' is ready when you are.';btn='GO AGAIN'}
   else{t=E.name;sub=$('badge')?$('badge').textContent:''}
   $('hPromo').innerHTML='<h3>Today\'s workout</h3><div class="hpb"><div class="hpt">'+hEsc(t)+'<small>'+hEsc(sub)+'</small></div><div class="hart">'+art+'</div></div><button class="hgo" type="button">'+btn+' <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></button>';
+  // my workouts: pick an exercise or add your own
+  var ex0='';ORDER.forEach(function(x){ex0+='<button type="button" data-ex="'+x+'" class="'+(x===ex?'on':'')+'" style="--pc:'+EX[x].acc+'"><i></i>'+hEsc(EX[x].name)+'</button>'});
+  $('hEx').innerHTML=ex0+'<button type="button" class="add" data-ex="+">+ New workout</button>';
   // week tile
   var days=[],mx=1,wk=0;for(var i=6;i>=0;i--){var d=new Date(now);d.setDate(d.getDate()-i);var r=hDayReps(dkey(d));days.push([d.getDate(),r,i===0]);wk+=r;if(r>mx)mx=r}
   var stt=today>0?['Done today','#4ade80']:(p&&!p.length)?['Rest day','#a6a8ad']:['Not yet today','#fbbf24'];
@@ -1965,9 +1987,14 @@ function hGo(t){vib(6);
   if(t==='set'){$('setBtn').click();return}}
 document.addEventListener('click',function(e){var tg=e.target;if(!tg.closest)return;
   if(tg.closest('#hWPlus')){e.stopPropagation();vib(10);wSet(wToday()+1);homeSoon();return}
+  var xb=tg.closest('#hEx [data-ex]');if(xb){var x=xb.getAttribute('data-ex');vib(8);
+    if(x==='+'){if(running())toastMini('Finish your workout first');else openExDlg(null);return}
+    if(running()&&x!==ex){toastMini('Finish your workout first');return}
+    setEx(x);renderTabs();renderToday();$('home').classList.remove('show');fitSoon();return}
   var b=tg.closest('#home [data-go],.hnav [data-go]');if(b)hGo(b.getAttribute('data-go'))});
 $('homeBtn').addEventListener('click',function(){vib(6);goHome()});
 (function(){var rt=renderToday;renderToday=function(){rt.apply(this,arguments);homeSoon()};
+  var rtb=renderTabs;renderTabs=function(){rtb.apply(this,arguments);homeSoon()};
   var cp=closePanel;closePanel=function(id){cp(id);homeSoon()};
   var bk=window.__back;window.__back=function(){if(bk())return true;if(!$('home').classList.contains('show')){goHome();return true}return false}})();
 setInterval(function(){if(!document.hidden&&$('home').classList.contains('show'))renderHome()},20000);
