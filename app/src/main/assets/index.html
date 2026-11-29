@@ -759,33 +759,29 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 .slot{min-height:52px}
 .dots{margin-top:-2px}
 @media (max-height:760px){.slot{min-height:48px}.slot .rb{width:44px;height:44px}.timers b{font-size:21px}.grid .step{width:28px;height:28px;font-size:18px}.grid .val{font-size:20px}.tplan{display:none}}
-/* v5.0: Samsung Health style: solid header, flat solid cards, one screen per topic */
-:root{--bg0:#0b0b0c;--cd:#1a1b1e;--cd2:#232428}
-body{background:var(--bg0)!important}
-.hbg{display:none}
-#home,#stats,#settings,#fast,#walk{background:var(--bg0)!important;background-image:none!important}
-#dock{background:var(--bg0)!important;pointer-events:auto;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06)}
-#dock .hcat{background:var(--cd);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
-#dock .hcat button.on{background:var(--cd2)}
-#dock .hhd .hpillc{background:var(--cd)}
-.cal,.ht,.tile,.sec,#app .card,.grid .card,.rem,.sgrp+.cal{background:var(--cd)!important;border:0!important;box-shadow:none!important;border-radius:24px}
-.grid .card::before,.tile.hot::before,.tile::before{display:none!important}
-.tile.hot{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-2px}
-.grid .step,.cal .step{background:var(--cd2)!important;border:0!important;box-shadow:none!important}
-.tabrow,#dock .hcat{border:0!important}
-.tabrow{background:var(--cd)!important}
+/* v5.1: glass style (Ludwig likes it): frosted header, dock and tab bar, see-through cards */
+#dock{background:rgba(20,20,18,.66)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);pointer-events:auto;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+#dock .hcat{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none}
+#dock .hcat button.on{background:rgba(255,255,255,.16)}
+.cal,.ht,.tile,.sec,.grid .card,.sgrp+.cal{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;border-radius:24px}
+.grid .card::before,.tile.hot::before{opacity:.35}
+.grid .step,.cal .step{background:rgba(255,255,255,.08)!important;border:0!important}
+.tabrow{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important}
 .sp>header h1{font-size:27px;letter-spacing:.06em}
-.glow{opacity:.08!important}
-.stage .ring{filter:none!important}
-.prog{filter:none!important}
-.tapgo{box-shadow:none!important}
-.stage.idle .tapgo{animation:none}
-#tabbar{background:var(--bg0);-webkit-backdrop-filter:none;backdrop-filter:none}
-#tabbar .tbgo span{box-shadow:0 0 0 5px var(--bg0)!important}
-#tabbar .tbgo.on span{box-shadow:0 0 0 5px var(--bg0),0 0 0 7px var(--tb,var(--acc))!important}
+#tabbar{background:rgba(20,21,23,.7)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border-top:1px solid rgba(255,255,255,.08)}
+#tabbar .tbgo span{box-shadow:0 8px 24px -6px var(--tb,var(--acc))!important}
+#tabbar .tbgo.on span{box-shadow:0 8px 24px -6px var(--tb,var(--acc)),0 0 0 3px rgba(20,21,23,.9),0 0 0 5px var(--tb,var(--acc))!important}
+/* fasting lives at the top next to the trophy */
+#hCat [data-go="fast"]{display:none}
+.hfb{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;padding:0 10px;color:#4ade80!important}
+.hfb span{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;display:none}
+.hfb.on{background:rgba(34,197,94,.18)!important;border-radius:22px}
+.hfb.on span{display:inline}
+.hfb.cur{background:#22c55e!important;color:#04150a!important;border-radius:22px}
+#stats.m-hist #tabs2{display:none!important}
 /* one topic per screen */
 #stats.m-prog #calCard,#stats.m-prog #histCard,#stats.m-prog #bdgCard{display:none}
-#stats.m-hist .sp>*:not(header):not(#tabs2):not(#calCard):not(#histCard){display:none}
+#stats.m-hist .sp>*:not(header):not(#calCard):not(#histCard){display:none}
 #stats.m-bdg .sp>*:not(header):not(#bdgCard){display:none}
 #stats.m-hist #histCard .calh strong{visibility:visible}
 .hp,.sp{padding-top:calc(var(--dh,150px) + 16px)!important}
@@ -1033,6 +1029,7 @@ body{background:var(--bg0)!important}
   </div>
 </div></div>
 <div id="dock"><div class="hhd"><h2 class="hname">IRON<b>FAST</b></h2><div class="hic hpillc">
+    <button class="hib hfb" id="hFastB" data-go="fast" aria-label="Fasting"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.6c-1.4-1.1-3-1.5-4.6-1C4.9 7.4 3.8 10.4 4.4 13.5c.6 3.4 2.9 7.1 5.3 7.1.9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.4 0 4.7-3.7 5.3-7.1.6-3.1-.5-6.1-3-6.9-1.6-.5-3.2-.1-4.6 1z"/><path d="M12 7.6V4.6"/><path d="M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z"/></svg><span id="hFastT"></span></button>
     <button class="hib" data-go="badges" aria-label="Badges"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></button>
     <button class="hib" data-go="set" aria-label="Settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
   </div></div><div class="hcat" id="hCat">
@@ -2099,7 +2096,7 @@ function hClose(keep){HPAN.forEach(function(id){if(id!==keep&&$(id).classList.co
 var hTab='';
 function hDock(){var a='work';if($('settings').classList.contains('show'))a='set';else if($('stats').classList.contains('show'))a=$('stats').classList.contains('m-hist')?'hist':$('stats').classList.contains('m-bdg')?'bdg':'prog';else if($('walk').classList.contains('show'))a='walk';else if($('fast').classList.contains('show'))a='fast';else if($('home').classList.contains('show'))a='home';
   document.querySelectorAll('#hCat [data-go],.hpill [data-go]').forEach(function(b){var g=b.getAttribute('data-go');b.classList.toggle('on',g===a||g==='prog'&&a==='hist')});
-  document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)});
+  document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)});var fb=$('hFastB');if(fb)fb.classList.toggle('cur',a==='fast');
   var tb=document.documentElement;if(tb){if($('fast').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#22c55e');else if($('walk').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#f59e0b');else tb.style.removeProperty('--tb')}}
 try{var hMO=new MutationObserver(function(){hDock()});HPAN.concat(['home']).forEach(function(id){hMO.observe($(id),{attributes:true,attributeFilter:['class']})})}catch(e){}
 function hGo(t){vib(6);hTab=t==='hist'?'hist':'';setTimeout(hDock,0);var sp=$('stats'),h1=sp.querySelector('header h1'),md=t==='hist'?'hist':t==='badges'?'bdg':'prog';
@@ -2128,6 +2125,8 @@ $('homeBtn').addEventListener('click',function(){vib(6);goHome()});
   var cp=closePanel;closePanel=function(id){cp(id);homeSoon()};
   var bk=window.__back;window.__back=function(){if(bk())return true;if(!$('home').classList.contains('show')){goHome();return true}return false}})();
 setInterval(function(){if(!document.hidden&&$('home').classList.contains('show'))renderHome()},20000);
+function hFastUp(){var b=$('hFastB');if(!b||typeof FAST==='undefined')return;var on=!!FAST.cur;b.classList.toggle('on',on);if(on){var m=Math.floor((Date.now()-FAST.cur)/60000);$('hFastT').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}}
+hFastUp();setInterval(hFastUp,15000);document.addEventListener('click',function(){setTimeout(hFastUp,400)});
 function dockH(){var d=$('dock');if(d)document.documentElement.style.setProperty('--dh',d.offsetHeight+'px');fitSoon()}dockH();window.addEventListener('resize',dockH);setTimeout(dockH,300);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)homeSoon()});
 renderHome();
