@@ -697,6 +697,22 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 .app{padding-top:calc(env(safe-area-inset-top) + 140px)}
 #app>header{display:none}
 @media (max-width:370px){.hpill button{width:74px}.hart{width:92px;height:92px}.hbar i{width:13px}.hbars{gap:5px}.hbig{font-size:50px}}
+/* v4.19: bottom tab bar on every screen (Home, History, + Workout, Progress, Settings) */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:23;background:rgba(18,20,22,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);padding:0 6px env(safe-area-inset-bottom)}
+#tabbar .tbi{max-width:480px;margin:0 auto;height:70px;display:flex;align-items:center}
+#tabbar button{flex:1;height:100%;border:0;background:transparent;color:#9a9ca1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tabbar button.on{color:var(--acc);font-weight:800}
+#tabbar button:active svg{transform:scale(.88)}
+#tabbar .tbgo{flex:0 0 84px}
+#tabbar .tbgo span{width:62px;height:62px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;color:#000;background:var(--acc);box-shadow:0 8px 26px -6px var(--accg,rgba(59,155,255,.6)),0 0 0 5px rgba(13,15,16,.95);transition:transform .15s}
+#tabbar .tbgo:active span{transform:scale(.9)}
+#tabbar .tbgo.on span{box-shadow:0 8px 26px -6px var(--accg,rgba(59,155,255,.6)),0 0 0 5px rgba(13,15,16,.95),0 0 0 7px var(--acc)}
+.hp,.sp{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.app{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+.btns{bottom:calc(env(safe-area-inset-bottom) + 82px)}
+#mt{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.hnav,#dock [data-go="set"],#closeSet{display:none}
+@media (max-width:370px){#tabbar button{font-size:11px}#tabbar .tbgo{flex-basis:72px}}
 </style>
 </head>
 <body>
@@ -954,6 +970,7 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
   <button data-go="work"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Workout</button>
   <button data-go="prog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Progress</button>
 </div><button class="hround" data-go="fast" aria-label="Fasting"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.6c-1.4-1.1-3-1.5-4.6-1C4.9 7.4 3.8 10.4 4.4 13.5c.6 3.4 2.9 7.1 5.3 7.1.9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.4 0 4.7-3.7 5.3-7.1.6-3.1-.5-6.1-3-6.9-1.6-.5-3.2-.1-4.6 1z"/><path d="M12 7.6V4.6"/><path d="M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z"/></svg></button></nav>
+<nav id="tabbar"><div class="tbi"><button data-go="home" class="on"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>Home</button><button data-go="hist"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6"/></svg>History</button><button data-go="work" class="tbgo" aria-label="Workout"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button><button data-go="prog"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>Progress</button><button data-go="set"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button></div></nav>
 <div id="toast" onclick="this.classList.remove('show')"></div>
 <script>
 (function(){
@@ -2000,10 +2017,12 @@ function goHome(){var h=$('home');h.scrollTop=0;renderHome();h.classList.add('sh
 function hScroll(panel,id){setTimeout(function(){var el=$(id);if(el&&$(panel).classList.contains('show'))el.scrollIntoView({behavior:'smooth',block:'center'})},320)}
 var HPAN=['stats','fast','walk','settings'];
 function hClose(keep){HPAN.forEach(function(id){if(id!==keep&&$(id).classList.contains('show'))closePanel(id)})}
-function hDock(){var a='work';if($('settings').classList.contains('show'))a='';else if($('stats').classList.contains('show'))a='prog';else if($('walk').classList.contains('show'))a='walk';else if($('fast').classList.contains('show'))a='fast';else if($('home').classList.contains('show'))a='home';
-  document.querySelectorAll('#hCat [data-go],.hpill [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)})}
+var hTab='';
+function hDock(){var a='work';if($('settings').classList.contains('show'))a='set';else if($('stats').classList.contains('show'))a=hTab==='hist'?'hist':'prog';else if($('walk').classList.contains('show'))a='walk';else if($('fast').classList.contains('show'))a='fast';else if($('home').classList.contains('show'))a='home';
+  document.querySelectorAll('#hCat [data-go],.hpill [data-go]').forEach(function(b){var g=b.getAttribute('data-go');b.classList.toggle('on',g===a||g==='prog'&&a==='hist')});
+  document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)})}
 try{var hMO=new MutationObserver(function(){hDock()});HPAN.concat(['home']).forEach(function(id){hMO.observe($(id),{attributes:true,attributeFilter:['class']})})}catch(e){}
-function hGo(t){vib(6);
+function hGo(t){vib(6);hTab=t==='hist'?'hist':'';setTimeout(hDock,0);if(t==='hist'){hClose('stats');if(!$('stats').classList.contains('show'))$('histBtn').click();else hDock();hScroll('stats','histCard');return}
   if(t==='home'||t==='work')hClose();
   else if(t==='fast'||t==='water')hClose('fast');else if(t==='walk')hClose('walk');else if(t==='prog'||t==='badges')hClose('stats');
   if(t==='home'){goHome();return}
@@ -2020,7 +2039,7 @@ document.addEventListener('click',function(e){var tg=e.target;if(!tg.closest)ret
     if(x==='+'){if(running())toastMini('Finish your workout first');else openExDlg(null);return}
     if(running()&&x!==ex){toastMini('Finish your workout first');return}
     setEx(x);renderTabs();renderToday();$('home').classList.remove('show');fitSoon();return}
-  var b=tg.closest('#home [data-go],.hnav [data-go],#dock [data-go]');if(b)hGo(b.getAttribute('data-go'))});
+  var b=tg.closest('#home [data-go],.hnav [data-go],#dock [data-go],#tabbar [data-go]');if(b)hGo(b.getAttribute('data-go'))});
 $('homeBtn').addEventListener('click',function(){vib(6);goHome()});
 (function(){var rt=renderToday;renderToday=function(){rt.apply(this,arguments);homeSoon()};
   var rtb=renderTabs;renderTabs=function(){rtb.apply(this,arguments);homeSoon()};
