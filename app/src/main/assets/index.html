@@ -787,6 +787,8 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 .hp,.sp{padding-top:calc(var(--dh,150px) + 16px)!important}
 .app{padding-top:calc(var(--dh,150px) + 12px)!important}
 #stats.m-bdg #bdgCard .calh strong{visibility:hidden}
+/* v5.2: every circle is the same big size (rule from Ludwig: never small) */
+.fring{width:min(calc(100vw - 34px),470px)!important}
 </style>
 </head>
 <body>
@@ -1234,8 +1236,8 @@ function tick(){step();st.raf=requestAnimationFrame(tick)}
 
 function running(){return st.ph!=='idle'&&st.ph!=='done'}
 var fitT=0;function fitStage(){var st=$('stage'),app=$('app');if(!st||!app||app.offsetParent===null&&getComputedStyle(app).display==='none')return;
-  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-6,470);
-  var w=Math.max(150,Math.min(max,avail));st.style.width=w+'px';st.style.setProperty('--k',Math.min(1.15,w/300).toFixed(3));}
+  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(window.innerWidth-34,470);
+  var w=Math.max(150,max);/* Ludwig: circles always big, page may scroll */st.style.width=w+'px';st.style.setProperty('--k',Math.min(1.15,w/300).toFixed(3));}
 window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitStage,30)}
 window.addEventListener('resize',fitSoon);
 try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id!=='stage'&&!(t.closest&&t.closest('#stage')))return fitSoon()}}).observe(document.getElementById('app'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true})}catch(e){}
