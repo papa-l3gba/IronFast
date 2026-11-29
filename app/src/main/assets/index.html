@@ -735,6 +735,33 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 #tabbar .tbgo span{background:var(--tb,var(--acc));box-shadow:0 8px 26px -6px var(--tb,var(--acc)),0 0 0 5px rgba(13,15,16,.95)}
 #tabbar .tbgo.on span{box-shadow:0 8px 26px -6px var(--tb,var(--acc)),0 0 0 5px rgba(13,15,16,.95),0 0 0 7px var(--tb,var(--acc))}
 #tabbar{transition:none}#tabbar button,#tabbar .tbgo span{transition:color .3s,background .3s,transform .15s}
+/* v4.21: History is its own screen; bigger, steadier workout circle; compact settings */
+#stats.histonly .sp>*:not(header):not(#histCard){display:none}
+#stats.histonly #histCard{margin-top:4px}
+.btns{display:none}
+.slot{min-height:56px;display:flex;align-items:center;justify-content:center}
+.slot .rb{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.slot .rb:active{transform:translateY(-50%) scale(.9)}
+.slot .rb.hide{display:none}
+#pause{left:4px}#stop{right:4px}
+#pause.on{background:var(--acc);color:#000;border-color:var(--acc)}
+#pause.on .pi,#pause:not(.on) .ri{display:none}
+.grid .card{padding:6px 4px 7px;border-radius:20px}
+.grid .card label{font-size:9.5px}
+.grid .val{font-size:22px;line-height:1.1}
+.grid .row{margin-top:2px}
+.grid .step{width:32px;height:32px;font-size:20px}
+.grid.g4 .step{width:28px;height:28px;font-size:18px}
+.grid.g4 .val{font-size:20px}
+.tn{font-size:14px}.tn b{font-size:22px}
+.stage .ring{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c,var(--acc)) 30%,transparent))}
+.stage.idle .track{stroke-opacity:.22}
+#stats.histonly #histCard .calh strong{visibility:hidden}
+#app.app{gap:6px}
+.tabrow .tab{height:38px}
+.slot{min-height:52px}
+.dots{margin-top:-2px}
+@media (max-height:760px){.slot{min-height:48px}.slot .rb{width:44px;height:44px}.timers b{font-size:21px}.grid .step{width:28px;height:28px;font-size:18px}.grid .val{font-size:20px}.tplan{display:none}}
 </style>
 </head>
 <body>
@@ -757,6 +784,8 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
   </div>
 
   <div class="slot">
+  <button class="rb hide" id="pause" aria-label="Pause"><svg class="pi" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg><svg class="ri" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="rb hide" id="stop" aria-label="Stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
   <div class="timers" id="timers" style="visibility:hidden"><div><b id="tm-set">0:00</b><span id="tm-lbl">Set</span></div><div><b id="tm-all">0:00</b><span>Workout</span></div></div>
   <div class="card opt hide" id="dbOpt"><label>Dumbbells</label><div class="seg"><button class="mini" data-one="0">2 · both arms</button><button class="mini" data-one="1">1 · each arm</button></div></div>
   </div>
@@ -774,11 +803,7 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 
   <div class="card sugg hide" id="sugg"><div id="sugg-t"></div><div class="eb" style="margin-top:8px"><button class="mini pri" id="sugg-y">Yes, level up</button><button class="mini" id="sugg-n">No thanks</button></div></div>
 
-  <div class="btns">
-    <button class="btn sec hide" id="pause">PAUSE</button>
-    <button class="btn go" id="main">START</button>
-    <button class="btn sec hide" id="stop">STOP</button>
-  </div>
+  <div class="btns"><button class="btn go" id="main">START</button></div>
 </div>
 
 
@@ -1183,7 +1208,7 @@ function tick(){step();st.raf=requestAnimationFrame(tick)}
 
 function running(){return st.ph!=='idle'&&st.ph!=='done'}
 var fitT=0;function fitStage(){var st=$('stage'),app=$('app');if(!st||!app||app.offsetParent===null&&getComputedStyle(app).display==='none')return;
-  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-30,460);
+  st.style.width='160px';app.style.minHeight='0';var sg=$('sugg'),gr=$('grid');fitStage.g=Math.max(fitStage.g||0,gr.offsetHeight);var other=app.scrollHeight-st.offsetHeight-(sg&&!sg.classList.contains('hide')?sg.offsetHeight+10:0)+(fitStage.g-gr.offsetHeight);app.style.minHeight='',avail=window.innerHeight-other-2,max=Math.min(app.clientWidth-6,470);
   var w=Math.max(150,Math.min(max,avail));st.style.width=w+'px';st.style.setProperty('--k',Math.min(1.15,w/300).toFixed(3));}
 window.fitStage=fitStage;function fitSoon(){clearTimeout(fitT);fitT=setTimeout(fitStage,30)}
 window.addEventListener('resize',fitSoon);
@@ -1194,7 +1219,7 @@ function ui(){fitSoon();renderTotal();
   $('tabs').classList.toggle('lock',run);$('tabs2').classList.toggle('lock',run);$('dbOpt').classList.toggle('lock',run);
   $('cnt').classList.toggle('on',st.ph==='work');
   $('stop').classList.toggle('hide',!run);$('pause').classList.toggle('hide',!run);
-  $('pause').textContent=st.paused?'RESUME':'PAUSE';
+  
   $('main').textContent=st.ph==='idle'?'START':st.ph==='done'?'AGAIN':st.ph==='ready'?'GO':st.ph==='work'?(st.arm==='L'?'LEFT DONE':'SET DONE'):'SKIP REST';
   var tl=$('main').textContent,ti=st.ph==='work'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':st.ph==='rest'?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM15 5h3v14h-3z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
   $('tapgo').innerHTML=st.paused?'PAUSED':ti+tl;$('stage').classList.toggle('paused',!!st.paused);$('pause').classList.toggle('on',!!st.paused);
@@ -2048,7 +2073,8 @@ function hDock(){var a='work';if($('settings').classList.contains('show'))a='set
   document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)});
   var tb=document.documentElement;if(tb){if($('fast').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#22c55e');else if($('walk').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#f59e0b');else tb.style.removeProperty('--tb')}}
 try{var hMO=new MutationObserver(function(){hDock()});HPAN.concat(['home']).forEach(function(id){hMO.observe($(id),{attributes:true,attributeFilter:['class']})})}catch(e){}
-function hGo(t){vib(6);hTab=t==='hist'?'hist':'';setTimeout(hDock,0);if(t==='hist'){hClose('stats');if(!$('stats').classList.contains('show'))$('histBtn').click();else hDock();hScroll('stats','histCard');return}
+function hGo(t){vib(6);hTab=t==='hist'?'hist':'';setTimeout(hDock,0);var sp=$('stats'),h1=sp.querySelector('header h1');sp.classList.toggle('histonly',t==='hist');if(h1)h1.innerHTML=t==='hist'?'HIS<b>TORY</b>':'MY <b>PROGRESS</b>';
+  if(t==='hist'){hClose('stats');if(!sp.classList.contains('show'))$('histBtn').click();else hDock();sp.scrollTo({top:0});return}
   if(t==='home'||t==='work')hClose();
   else if(t==='fast'||t==='water')hClose('fast');else if(t==='walk')hClose('walk');else if(t==='prog'||t==='badges')hClose('stats');
   if(t==='home'){goHome();return}
