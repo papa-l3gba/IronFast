@@ -713,6 +713,28 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
 #mt{bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .hnav,#dock [data-go="set"],#closeSet{display:none}
 @media (max-width:370px){#tabbar button{font-size:11px}#tabbar .tbgo{flex-basis:72px}}
+/* v4.20: tap the circle instead of a big START button; tab bar follows the section color */
+#main{display:none}
+.btns{justify-content:center}
+.btns .btn.sec{flex:0 0 auto;min-width:118px;height:46px;font-size:14px;border-radius:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.btns .btn.sec:active{background:rgba(255,255,255,.16)}
+#pause.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.stage{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.stage:active,.stage.press{transform:scale(.955)}
+.stage .center{top:44%}
+.tapgo{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:calc(34px * var(--k,1));padding:0 calc(16px * var(--k,1));border-radius:99px;background:var(--acc);color:#000;font-size:calc(13px * var(--k,1));font-weight:900;letter-spacing:.12em;white-space:nowrap;box-shadow:0 8px 22px -6px var(--acc);pointer-events:none;z-index:3}
+.tapgo svg{width:calc(14px * var(--k,1));height:calc(14px * var(--k,1))}
+.stage.idle .tapgo{animation:tapPulse 2.2s ease-in-out infinite}
+@keyframes tapPulse{0%,100%{box-shadow:0 8px 22px -6px var(--acc),0 0 0 0 var(--accg)}50%{box-shadow:0 8px 22px -6px var(--acc),0 0 0 9px transparent}}
+.stage.paused .tapgo{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.stage .tring{position:absolute;inset:4%;border-radius:50%;border:3px solid var(--acc);opacity:0;pointer-events:none}
+.stage .tring.go{animation:tring .5s ease-out}
+@keyframes tring{0%{opacity:.7;transform:scale(.92)}100%{opacity:0;transform:scale(1.08)}}
+#tabbar button.on{color:var(--tb,var(--acc))}
+#dock .hname b{color:var(--tb,var(--acc));transition:color .3s}
+#tabbar .tbgo span{background:var(--tb,var(--acc));box-shadow:0 8px 26px -6px var(--tb,var(--acc)),0 0 0 5px rgba(13,15,16,.95)}
+#tabbar .tbgo.on span{box-shadow:0 8px 26px -6px var(--tb,var(--acc)),0 0 0 5px rgba(13,15,16,.95),0 0 0 7px var(--tb,var(--acc))}
+#tabbar{transition:none}#tabbar button,#tabbar .tbgo span{transition:color .3s,background .3s,transform .15s}
 </style>
 </head>
 <body>
@@ -731,6 +753,7 @@ body{background:radial-gradient(85% 300px at 40% -40px,rgba(214,150,40,.5),trans
       <div class="sub" id="sub">reps per set</div>
       <div class="man" id="man"><i></i><u></u></div>
     </div>
+    <div class="tapgo" id="tapgo"></div><div class="tring" id="tring"></div>
   </div>
 
   <div class="slot">
@@ -1173,6 +1196,8 @@ function ui(){fitSoon();renderTotal();
   $('stop').classList.toggle('hide',!run);$('pause').classList.toggle('hide',!run);
   $('pause').textContent=st.paused?'RESUME':'PAUSE';
   $('main').textContent=st.ph==='idle'?'START':st.ph==='done'?'AGAIN':st.ph==='ready'?'GO':st.ph==='work'?(st.arm==='L'?'LEFT DONE':'SET DONE'):'SKIP REST';
+  var tl=$('main').textContent,ti=st.ph==='work'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':st.ph==='rest'?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM15 5h3v14h-3z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
+  $('tapgo').innerHTML=st.paused?'PAUSED':ti+tl;$('stage').classList.toggle('paused',!!st.paused);$('pause').classList.toggle('on',!!st.paused);
   syncAlert();
 }
 $('main').addEventListener('click',function(){
@@ -1192,7 +1217,7 @@ $('main').addEventListener('click',function(){
   else if(st.ph==='rest'){setPaused(false);startWork()}
   ui();
 });
-$('stage').addEventListener('click',function(){if(!running())$('main').click()});
+$('stage').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.adj'))return;vib(14);var r=$('tring');r.classList.remove('go');void r.offsetWidth;r.classList.add('go');if(st.paused&&running()){setPaused(false);ui();return}$('main').click()});
 function adj(d){return function(e){e.stopPropagation();if(st.ph!=='work')return;st.got=Math.max(0,Math.min(999,st.got+d));$('big').textContent=st.got;pop();vib(8)}}
 $('rm').addEventListener('click',adj(-1));$('rp').addEventListener('click',adj(1));
 $('pause').addEventListener('click',function(){setPaused(!st.paused);ui()});
@@ -2020,7 +2045,8 @@ function hClose(keep){HPAN.forEach(function(id){if(id!==keep&&$(id).classList.co
 var hTab='';
 function hDock(){var a='work';if($('settings').classList.contains('show'))a='set';else if($('stats').classList.contains('show'))a=hTab==='hist'?'hist':'prog';else if($('walk').classList.contains('show'))a='walk';else if($('fast').classList.contains('show'))a='fast';else if($('home').classList.contains('show'))a='home';
   document.querySelectorAll('#hCat [data-go],.hpill [data-go]').forEach(function(b){var g=b.getAttribute('data-go');b.classList.toggle('on',g===a||g==='prog'&&a==='hist')});
-  document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)})}
+  document.querySelectorAll('#tabbar [data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===a)});
+  var tb=document.documentElement;if(tb){if($('fast').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#22c55e');else if($('walk').classList.contains('show')&&!$('settings').classList.contains('show')&&!$('stats').classList.contains('show'))tb.style.setProperty('--tb','#f59e0b');else tb.style.removeProperty('--tb')}}
 try{var hMO=new MutationObserver(function(){hDock()});HPAN.concat(['home']).forEach(function(id){hMO.observe($(id),{attributes:true,attributeFilter:['class']})})}catch(e){}
 function hGo(t){vib(6);hTab=t==='hist'?'hist':'';setTimeout(hDock,0);if(t==='hist'){hClose('stats');if(!$('stats').classList.contains('show'))$('histBtn').click();else hDock();hScroll('stats','histCard');return}
   if(t==='home'||t==='work')hClose();
