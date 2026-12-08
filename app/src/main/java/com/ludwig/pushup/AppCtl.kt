@@ -418,6 +418,34 @@ class AppCtl(val ctx: Context) : WorkoutHost {
         health.refreshStatus()
     }
 
+    // ---------- Samsung Health connect / other apps ----------
+
+    /** Ask for the Health Connect permissions, then live steps; both answers lead to [HealthBridge.afterPermissions]. */
+    fun connectHealth() {
+        health.tried = true
+        val ask = permissionAsk ?: return
+        val act = {
+            if (android.os.Build.VERSION.SDK_INT >= 29 && ctx.checkSelfPermission(HealthBridge.P_ACT) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                ask(arrayOf(HealthBridge.P_ACT)) { health.afterPermissions() }
+            else health.afterPermissions()
+        }
+        if (HealthBridge.supported()) ask(HealthBridge.HEALTH) { act() } else act()
+    }
+
+    fun openIntent(i: android.content.Intent): Boolean = try {
+        ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (_: Exception) { false }
+
+    fun openHealthSettings() { openIntent(health.openSettings()) }
+
+    /** Opens Samsung Health; false when it is not installed. */
+    fun openSamsungHealth(): Boolean {
+        val i = ctx.packageManager.getLaunchIntentForPackage("com.sec.android.app.shealth") ?: return false
+        return openIntent(i)
+    }
+
+    fun refreshHealth() { health.refresh(); sounds.vib(10) }
+
     // ---------- backup file ----------
 
     fun autoBackup() { if (data.autoBackup) backup(false) }
