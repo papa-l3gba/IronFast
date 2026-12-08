@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: check-${{ github.ref }}
@@ -72,3 +72,14 @@ jobs:
           name: IronFast-test-apk
           path: IronFast.apk
           retention-days: 14
+
+      - name: Put the APK on a test download page (pre-release, never "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          TAG="v$VER-test"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" IronFast.apk --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "IronFast $VER TEST (not the normal update)" \
+            --notes "Test build from branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Installs over the old app and moves your data in."
