@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -447,7 +448,7 @@ private fun Glass(full: Boolean, m: Modifier, onClick: () -> Unit) {
                 lineTo(8.6f * sx, 37.8f * sy); lineTo(6.6f * sx, 36 * sy); close()
             }
             if (fill > 0.01f) {
-                androidx.compose.ui.graphics.drawscope.clipPath(path) {
+                clipPath(path) {
                     val top = 12 * sy + (28 * sy) * (1 - fill)
                     drawRect(C.Water, Offset(0f, top), androidx.compose.ui.geometry.Size(size.width, size.height - top))
                 }

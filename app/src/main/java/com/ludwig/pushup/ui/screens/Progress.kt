@@ -239,7 +239,7 @@ private fun DayDetail(ctl: AppCtl, k: String, editing: Boolean, setEditing: (Boo
                 val en = d.entry(x.id, k) ?: return@forEach
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.Top) {
                     Box(Modifier.padding(top = 4.dp).size(10.dp).clip(RoundedCornerShape(4.dp)).background(x.acc)); Spacer(Modifier.width(8.dp))
-                    FlowRow(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(buildAnnotatedString {
                             withStyle(SpanStyle(color = C.Txt, fontWeight = FontWeight.Bold)) { append(x.name) }
                             append(" · " + daySum(x, en) + " ")

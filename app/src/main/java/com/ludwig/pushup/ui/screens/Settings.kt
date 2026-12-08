@@ -64,7 +64,7 @@ fun SettingsScreen(ctl: AppCtl) {
             val tw = Day.wd(Day.today())
             for (i in 0 until 7) {
                 val on = d.plan.days?.getOrNull(i) ?: emptyList()
-                FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                FlowRow(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(DAYS[i], Modifier.width(40.dp), color = if (i == tw) C.Txt else C.Dim, fontSize = 12.sp, fontWeight = if (i == tw) FontWeight.ExtraBold else FontWeight.Normal, letterSpacing = 1.sp)
                     d.exercises.forEach { x ->
                         val sel = x.id in on

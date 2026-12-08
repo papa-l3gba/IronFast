@@ -141,7 +141,7 @@ private fun TodayLine(ctl: AppCtl) {
     if (plan == null && !hasSteps && !ctl.health.status.sup && d.fast.cur == 0L) return
     FlowRow(
         Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (d.fast.cur > 0) {
             Row(Modifier.press({ ctl.go(Screen.Fasting) }), verticalAlignment = Alignment.CenterVertically) {

@@ -26,7 +26,9 @@ object BackupFile {
     }
 
     /** force = false: skip when the file already there has more reps (it may be from another phone). Runs on a background thread. */
-    fun write(c: Context, json: String, force: Boolean): Result = try {
+    fun write(c: Context, json: String, force: Boolean): Result = try { writeOrThrow(c, json, force) } catch (_: Exception) { Result.Failed }
+
+    private fun writeOrThrow(c: Context, json: String, force: Boolean): Result {
         val data = json.toByteArray(Charsets.UTF_8)
         val newTotal = Sync.totalOf(json)
         val r = c.contentResolver
@@ -56,7 +58,7 @@ object BackupFile {
             val u = r.insert(col, v) ?: return Result.Failed
             r.openOutputStream(u, "wt")?.use { it.write(data) } ?: return Result.Failed
             cleanUp(r, extras, newTotal)
-            Result.Saved
+            return Result.Saved
         } else {
             @Suppress("DEPRECATION")
             val d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
@@ -64,9 +66,7 @@ object BackupFile {
             val f = File(d, NAME)
             if (!force && f.exists() && Sync.totalOf(f.readText()) > newTotal) return Result.Skipped
             f.writeBytes(data)
-            Result.Saved
+            return Result.Saved
         }
-    } catch (_: Exception) {
-        Result.Failed
     }
 }
