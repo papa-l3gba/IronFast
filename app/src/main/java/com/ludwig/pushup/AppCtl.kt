@@ -379,6 +379,13 @@ class AppCtl(val ctx: Context) : WorkoutHost {
         FastReceiver.save(ctx, json, started, f.g, endTxt)
     }
 
+    // ---------- walking ----------
+
+    fun setWalkGoal(g: Int) {
+        repo.update { d -> d.copy(walk = d.walk.copy(goal = g, gm = System.currentTimeMillis())) }
+        toast("Step goal: " + Fmt.n(g))
+    }
+
     // ---------- fasting actions ----------
 
     private fun newFastId(now: Long) = "f" + java.lang.Long.toString(now, 36)
