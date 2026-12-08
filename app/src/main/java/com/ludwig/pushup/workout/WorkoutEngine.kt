@@ -92,7 +92,7 @@ class WorkoutEngine(private val host: WorkoutHost) {
         return n - pms - (if (paused) n - pAt else 0)
     }
 
-    private fun setPaused(p: Boolean) {
+    private fun applyPause(p: Boolean) {
         if (p == paused) return
         if (p) pAt = System.currentTimeMillis() else pms += System.currentTimeMillis() - pAt
         paused = p
@@ -195,7 +195,7 @@ class WorkoutEngine(private val host: WorkoutHost) {
     /** The big circle: START / GO / SET DONE / SKIP REST / AGAIN, or resume when paused. */
     fun tapCircle() {
         host.sounds.vib(14)
-        if (paused && running) { setPaused(false); sync(); return }
+        if (paused && running) { applyPause(false); sync(); return }
         main()
     }
 
@@ -209,7 +209,7 @@ class WorkoutEngine(private val host: WorkoutHost) {
             }
             Phase.Ready -> startWork()
             Phase.Work -> {
-                setPaused(false)
+                applyPause(false)
                 if (arm == "L") { gotL = got; arm = "R"; startSwitch(); sync(); return }
                 setT = (clk() - ss) / 1000.0
                 val right = arm == "R"
@@ -220,7 +220,7 @@ class WorkoutEngine(private val host: WorkoutHost) {
                 set++
                 startRest()
             }
-            Phase.Rest -> { setPaused(false); startWork() }
+            Phase.Rest -> { applyPause(false); startWork() }
         }
         sync()
     }
@@ -232,7 +232,7 @@ class WorkoutEngine(private val host: WorkoutHost) {
         host.sounds.vib(8)
     }
 
-    fun togglePause() { setPaused(!paused); sync() }
+    fun togglePause() { applyPause(!paused); sync() }
 
     fun stop() {
         ph = Phase.Idle; set = 1; wt = 0.0; setT = 0.0; paused = false; pms = 0; arm = ""; color = null; prog = 0f
@@ -250,9 +250,9 @@ class WorkoutEngine(private val host: WorkoutHost) {
         step()
         if (!running) return
         when (a) {
-            "pause" -> setPaused(true)
-            "play" -> setPaused(false)
-            "toggle" -> setPaused(!paused)
+            "pause" -> applyPause(true)
+            "play" -> applyPause(false)
+            "toggle" -> applyPause(!paused)
             "skip" -> { main(); return }
         }
         sync()
