@@ -1,0 +1,2 @@
+# The only HTML file left is a tiny helper that moves data from the old app once; it is not app code.
+app/src/main/assets/*.html linguist-vendored
