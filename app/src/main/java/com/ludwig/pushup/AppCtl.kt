@@ -80,6 +80,9 @@ class AppCtl(val ctx: Context) : WorkoutHost {
     /** Progress screen: History list filter and length */
     var permissionAsk: ((Array<String>, (Boolean) -> Unit) -> Unit)? = null
     var notifyAsk: (() -> Unit)? = null
+    /** Save the backup where the user chooses (Android file picker) / pick a file to restore. Set by the activity. */
+    var exportAsk: ((String) -> Unit)? = null
+    var restoreAsk: (() -> Unit)? = null
     var visible = false
         private set
 
@@ -376,6 +379,73 @@ class AppCtl(val ctx: Context) : WorkoutHost {
         FastReceiver.save(ctx, json, started, f.g, endTxt)
     }
 
+    // ---------- fasting actions ----------
+
+    private fun newFastId(now: Long) = "f" + java.lang.Long.toString(now, 36)
+
+    fun fastStart(ms: Long) {
+        if (data.fast.notify) askNotify()
+        val now = System.currentTimeMillis()
+        repo.update { d -> d.copy(fast = d.fast.copy(cur = ms, cm = now)) }
+        sounds.vib(40, 30, 40)
+        toast("Fast started · goal " + Fmt.goalText(data.fast.g))
+        fastPush(true)
+    }
+
+    fun fastChangeStart(ms: Long) {
+        repo.update { d -> d.copy(fast = d.fast.copy(cur = ms, cm = System.currentTimeMillis())) }
+        toast("Start time changed")
+    }
+
+    fun fastDiscard() {
+        repo.update { d -> d.copy(fast = d.fast.copy(cur = 0, cm = System.currentTimeMillis())) }
+        toast("Fast discarded")
+    }
+
+    /** Ends the running fast and saves it (fasts under a minute are just cancelled). */
+    fun fastSaveEnd(s: Long, e: Long) {
+        val now = System.currentTimeMillis()
+        val el = e - s
+        val g = data.fast.g
+        repo.update { d ->
+            val list = if (el >= 60000) d.fast.list + com.ludwig.pushup.data.Fast(newFastId(now), s, e, g, now) else d.fast.list
+            d.copy(fast = d.fast.copy(cur = 0, cm = now, list = list))
+        }
+        if (el >= g * 3_600_000) { confetti(listOf(Color(0xFF22C55E), Color(0xFF4ADE80), Color(0xFFBBF7D0), Color.White), 70); toast("Great job! " + Fmt.dur(el) + " fast saved") }
+        else toast(if (el >= 60000) "Fast saved · " + Fmt.dur(el) else "Fast cancelled")
+        sounds.vib(60, 40, 120)
+    }
+
+    fun setFastGoal(g: Double) {
+        if (g == data.fast.g) return
+        repo.update { d -> d.copy(fast = d.fast.copy(g = g, cm = System.currentTimeMillis())) }
+        sounds.vib(10)
+        toast("Goal: " + Fmt.goalLong(g))
+    }
+
+    fun toggleFastNotify() {
+        val on = !data.fast.notify
+        repo.update { d -> d.copy(fast = d.fast.copy(nt = on, cm = System.currentTimeMillis())) }
+        sounds.vib(8)
+        if (on) askNotify()
+        toast(if (on) "Notifications on" else "Notifications off")
+    }
+
+    /** Add (id = null) or change a finished fast. */
+    fun saveFast(id: String?, s: Long, e: Long, g: Double) {
+        val now = System.currentTimeMillis()
+        repo.update { d ->
+            val list = if (id == null) d.fast.list + com.ludwig.pushup.data.Fast(newFastId(now), s, e, g, now)
+            else d.fast.list.map { if (it.id == id) it.copy(s = s, e = e, g = g, m = now) else it }
+            d.copy(fast = d.fast.copy(list = list))
+        }
+    }
+
+    fun deleteFast(id: String) {
+        val now = System.currentTimeMillis()
+        repo.update { d -> d.copy(fast = d.fast.copy(list = d.fast.list.map { if (it.id == id) it.copy(del = true, m = now) else it })) }
+    }
+
     // ---------- data changed: widget, Drive, badges ----------
 
     private fun onDataChanged(before: AppData, after: AppData, sync: Boolean) {
@@ -445,6 +515,30 @@ class AppCtl(val ctx: Context) : WorkoutHost {
     }
 
     fun refreshHealth() { health.refresh(); sounds.vib(10) }
+
+    // ---------- daily reminder ----------
+
+    var remOn by mutableStateOf(Prefs.of(ctx).getBoolean("rem_on", false))
+        private set
+    var remH by mutableIntStateOf(Prefs.of(ctx).getInt("rem_h", 18))
+        private set
+    var remM by mutableIntStateOf(Prefs.of(ctx).getInt("rem_m", 0))
+        private set
+
+    fun setReminder(on: Boolean, h: Int, m: Int) {
+        if (on) askNotify()
+        Prefs.of(ctx).edit().putBoolean("rem_on", on).putInt("rem_h", h).putInt("rem_m", m).apply()
+        remOn = on; remH = h; remM = m
+        ReminderReceiver.schedule(ctx)
+        sounds.vib(8)
+    }
+
+    fun setAutoBackup(on: Boolean) {
+        repo.update(false) { it.copy(autoBackup = on) }
+        backupMsg = ""
+    }
+
+    fun exportFile() { exportAsk?.invoke(Sync.backupPayload(data)) }
 
     // ---------- backup file ----------
 
