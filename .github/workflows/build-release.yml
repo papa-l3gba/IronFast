@@ -74,6 +74,7 @@ jobs:
           TAG="v$VER"
           # Re-publishing the same version replaces it, so the newest build is always "latest".
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" IronFast.apk --title "IronFast $VER" \
-            --notes "Built by GitHub from commit ${GITHUB_SHA::7}. Download IronFast.apk below and install it over the old app." \
-            --latest
+          # The commit message is the "What's new" text the app shows in its update pop-up.
+          git log -1 --pretty=%B > notes.txt
+          printf '\n(Built by GitHub from commit %s. Download IronFast.apk below and install it over the old app.)\n' "${GITHUB_SHA::7}" >> notes.txt
+          gh release create "$TAG" IronFast.apk --title "IronFast $VER" --notes-file notes.txt --latest

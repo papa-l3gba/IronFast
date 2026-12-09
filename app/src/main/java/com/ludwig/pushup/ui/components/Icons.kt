@@ -86,6 +86,7 @@ object Ic {
     val play by lazy { fill("M8 5v14l11-7z") }
     val stop by lazy { fill(rect(6f, 6f, 12f, 12f, 2.5f)) }
     val check by lazy { line(3.2f, "M5 12.5l4.5 4.5L19 7.5") }
+    val down by lazy { line(2.2f, "M12 3v12M7 10l5 5 5-5M4 20h16") }
     val up by lazy { line(2.4f, "M12 19V5M5 12l7-7 7 7") }
     val pushArt by lazy { line(1.8f, circle(18.5f, 7f, 2f), "M2.5 15.5l5-1.2 8.5-4.3M7.5 14.3l1.5 3.2M2 19h20") }
     val bodyArt by lazy { line(1.8f, circle(12f, 4.5f, 2f), "M5 9l7 1.5L19 9M12 10.5V15l-3 6M12 15l3 6") }

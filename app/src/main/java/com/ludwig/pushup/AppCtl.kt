@@ -30,6 +30,7 @@ import com.ludwig.pushup.system.DriveSync
 import com.ludwig.pushup.system.HcRead
 import com.ludwig.pushup.system.HcWorkout
 import com.ludwig.pushup.system.HealthBridge
+import com.ludwig.pushup.system.Updater
 import com.ludwig.pushup.workout.MediaState
 import com.ludwig.pushup.workout.Phase
 import com.ludwig.pushup.workout.Sounds
@@ -54,6 +55,7 @@ class AppCtl(val ctx: Context) : WorkoutHost {
     override val sounds = Sounds(ctx)
     val engine = WorkoutEngine(this)
     val drive = DriveSync(ctx)
+    val updater = Updater(ctx)
     val health = HealthBridge(ctx, ::onHealthRead) { ok -> if (ok) toast("Saved to Samsung Health ✓") }
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -104,6 +106,8 @@ class AppCtl(val ctx: Context) : WorkoutHost {
         health.start()
         if (health.on) health.refresh()
         main.postDelayed(::weekCheck, 1500)
+        if (pendingInstall != null && updater.canInstall()) installUpdate()
+        else if (System.currentTimeMillis() - updater.lastCheck > 12 * 3_600_000L) main.postDelayed({ checkUpdate(quiet = true) }, 3000)
     }
 
     fun onHidden() {
@@ -626,6 +630,81 @@ class AppCtl(val ctx: Context) : WorkoutHost {
                 }
             }
         }
+    }
+
+    // ---------- app updates from GitHub ----------
+    /** A newer version found on GitHub, or null. */
+    var update by mutableStateOf<Updater.Release?>(null)
+    /** Show the "New version" pop-up. */
+    var updatePopup by mutableStateOf(false)
+    var updateMsg by mutableStateOf("")
+    var updateBusy by mutableStateOf(false)
+    /** Download progress 0..1, or null when not downloading. */
+    var updateProgress by mutableStateOf<Float?>(null)
+    private var pendingInstall: java.io.File? = null
+
+    /** Looks on GitHub. quiet = the automatic check when the app opens: says nothing unless there is an update. */
+    fun checkUpdate(quiet: Boolean = false) {
+        if (updateBusy) return
+        if (quiet && engine.running) return
+        updateBusy = true
+        if (!quiet) updateMsg = "Checking…"
+        io.execute {
+            val r = try { Result.success(updater.check()) } catch (e: Exception) { Result.failure(e) }
+            main.post {
+                updateBusy = false
+                val rel = r.getOrNull()
+                when {
+                    r.isFailure -> if (!quiet) updateMsg = "Couldn't reach GitHub. Check your internet and try again."
+                    rel == null -> { update = null; if (!quiet) updateMsg = "You have the latest version ✓" }
+                    else -> {
+                        update = rel
+                        updateMsg = "Version ${rel.version} is ready to install"
+                        if (!quiet || updater.skipped != rel.version) updatePopup = true
+                    }
+                }
+            }
+        }
+    }
+
+    fun updateLater() {
+        update?.let { updater.skipped = it.version }
+        updatePopup = false
+    }
+
+    /** Downloads the new APK, then opens Android's installer. */
+    fun downloadUpdate() {
+        val rel = update ?: return
+        if (updateBusy) return
+        if (rel.apkUrl.isEmpty()) { updater.openPage(rel.pageUrl); return }
+        updateBusy = true
+        updateProgress = 0f
+        updateMsg = "Downloading ${rel.version}…"
+        io.execute {
+            val r = try { Result.success(updater.download(rel) { p -> main.post { updateProgress = p } }) } catch (e: Exception) { Result.failure(e) }
+            main.post {
+                updateBusy = false
+                updateProgress = null
+                val f = r.getOrNull()
+                if (f == null) { updateMsg = "Download failed. Try again, or tap Open GitHub."; return@post }
+                pendingInstall = f
+                installUpdate()
+            }
+        }
+    }
+
+    private fun installUpdate() {
+        val f = pendingInstall ?: return
+        if (!updater.canInstall()) {
+            updateMsg = "Allow IronFast to install updates, then come back"
+            toast("Turn on \"Allow from this source\", then go back")
+            updater.openInstallPermission()
+            return
+        }
+        pendingInstall = null
+        updatePopup = false
+        updateMsg = "Tap Update on the next screen"
+        try { updater.install(f) } catch (_: Exception) { updateMsg = "Couldn't open the installer"; updater.openPage(update?.pageUrl ?: Updater.PAGE) }
     }
 
     init {

@@ -21,8 +21,8 @@ android {
         applicationId = "com.ludwig.pushup"
         minSdk = 26
         targetSdk = 34
-        versionCode = 44
-        versionName = "6.3"
+        versionCode = 45
+        versionName = "6.4"
     }
 
     signingConfigs {

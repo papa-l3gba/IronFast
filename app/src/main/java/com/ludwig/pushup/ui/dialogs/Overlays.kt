@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +73,7 @@ import com.ludwig.pushup.ui.components.Ic
 import com.ludwig.pushup.ui.components.Medal
 import com.ludwig.pushup.ui.components.Mini
 import com.ludwig.pushup.ui.components.press
+import com.ludwig.pushup.ui.screens.UpdateBar
 import com.ludwig.pushup.ui.screens.WeekBody
 import com.ludwig.pushup.ui.theme.C
 
@@ -82,6 +84,7 @@ fun Overlays(ctl: AppCtl) {
     Scrim(ctl.badgeShown != null, { ctl.closeBadge() }, tapClose = true) { BadgeCard(ctl) }
     Scrim(ctl.levelUp != null, { ctl.levelUpAnswer(false) }) { LevelUpCard(ctl) }
     Scrim(ctl.weekShown, { ctl.weekShown = false }) { WeekCard(ctl) }
+    Scrim(ctl.updatePopup, { ctl.updateLater() }) { UpdateCard(ctl) }
     Scrim(ctl.exDialog != null, { ctl.exDialog = null }) { ExerciseCard(ctl) }
     RecordsToast(ctl)
 }
@@ -209,6 +212,34 @@ private fun LevelUpCard(ctl: AppCtl) {
             Mini("Yes, go up", { ctl.levelUpAnswer(true) }, primary = true, acc = e.acc)
             Mini("Not now", { ctl.levelUpAnswer(false) })
         }
+    }
+}
+
+/** "New version available" — download and install straight from GitHub. */
+@Composable
+private fun UpdateCard(ctl: AppCtl) {
+    val u = ctl.update ?: return
+    val acc = C.Green
+    val s = popIn(u.version)
+    DialogCard(Modifier.scale(s)) {
+        Box(Modifier.size(64.dp).clip(CircleShape).background(acc.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
+            Icon(Ic.down, null, Modifier.size(32.dp), tint = acc)
+        }
+        Text("Update available", Modifier.padding(top = 12.dp), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text("IronFast ${u.version}", color = acc, fontSize = 30.sp, fontWeight = FontWeight.Black)
+        Text("You have ${ctl.updater.current}", color = C.Dim, fontSize = 13.sp)
+        if (u.notes.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(max = 140.dp).verticalScroll(rememberScrollState())) {
+                Text(u.notes, color = C.Soft, fontSize = 13.sp)
+            }
+        }
+        ctl.updateProgress?.let { UpdateBar(it, acc) }
+        if (ctl.updateMsg.isNotEmpty() && ctl.updateBusy.not() && ctl.updateMsg.startsWith("Version").not()) Text(ctl.updateMsg, Modifier.padding(top = 8.dp), color = C.Soft, fontSize = 13.sp, textAlign = TextAlign.Center)
+        ButtonRow {
+            Mini(if (ctl.updateBusy) "Downloading…" else "Update now", { ctl.downloadUpdate() }, primary = true, acc = acc)
+            Mini("Later", { ctl.updateLater() })
+        }
+        Text("Your workouts stay on the phone", Modifier.padding(top = 10.dp), color = C.Dim, fontSize = 12.sp)
     }
 }
 

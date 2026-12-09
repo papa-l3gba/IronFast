@@ -121,5 +121,27 @@ fun SettingsScreen(ctl: AppCtl) {
                 },
             )
         }
+        GroupLabel("App")
+        Glass {
+            CardHead("Updates", Ic.down)
+            Note("Installed: version " + ctl.updater.current, top = 0.dp, color = C.Soft)
+            if (ctl.updateMsg.isNotEmpty()) Note(ctl.updateMsg, top = 4.dp)
+            ctl.updateProgress?.let { UpdateBar(it, acc) }
+            ButtonRow {
+                val u = ctl.update
+                if (u != null) {
+                    Mini(if (ctl.updateBusy) "Downloading…" else "Install ${u.version}", { ctl.downloadUpdate() }, primary = true, acc = acc)
+                    Mini("Open GitHub", { ctl.updater.openPage(u.pageUrl) })
+                } else Mini(if (ctl.updateBusy) "Checking…" else "Check for updates", { ctl.checkUpdate() }, primary = true, acc = acc)
+            }
+        }
+    }
+}
+
+/** Thin download bar; p < 0 means size unknown. */
+@Composable
+fun UpdateBar(p: Float, acc: Color) {
+    Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = .08f))) {
+        Box(Modifier.fillMaxWidth(if (p < 0) 1f else p.coerceIn(0.02f, 1f)).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (p < 0) acc.copy(alpha = .5f) else acc))
     }
 }
