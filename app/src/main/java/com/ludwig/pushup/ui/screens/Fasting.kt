@@ -58,6 +58,8 @@ import com.ludwig.pushup.data.Fmt
 import com.ludwig.pushup.logic.FASTING_STAGES
 import com.ludwig.pushup.logic.fastingStage
 import com.ludwig.pushup.logic.fastsOn
+import com.ludwig.pushup.ui.components.CardEdge
+import com.ludwig.pushup.ui.components.CardFill
 import com.ludwig.pushup.ui.components.ButtonRow
 import com.ludwig.pushup.ui.components.CardHead
 import com.ludwig.pushup.ui.components.DateField
@@ -264,7 +266,7 @@ private fun lastSince(l: List<Fast>, now: Long): String {
 @Composable
 private fun TimeBox(label: String, v: String, m: Modifier, editable: Boolean, onClick: () -> Unit) {
     Column(
-        m.clip(RoundedCornerShape(16.dp)).background(C.Glass).border(1.dp, C.GlassLine, RoundedCornerShape(16.dp)).press(onClick, .97f, editable).padding(12.dp),
+        m.clip(RoundedCornerShape(16.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(16.dp)).press(onClick, .97f, editable).padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label.uppercase(), Modifier.weight(1f), color = C.Dim, fontSize = 10.sp, letterSpacing = 1.6.sp)

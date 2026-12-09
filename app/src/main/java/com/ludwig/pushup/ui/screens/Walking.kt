@@ -211,7 +211,7 @@ fun WalkingScreen(ctl: AppCtl) {
                 if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(34.dp).clip(RoundedCornerShape(12.dp)).background(C.Amber.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
-                        Icon(Ic.walk2, null, Modifier.size(18.dp), tint = C.AmberLight)
+                        Icon(Ic.walkBold, null, Modifier.size(18.dp), tint = C.AmberLight)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {

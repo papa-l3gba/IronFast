@@ -153,12 +153,19 @@ private fun Dock(ctl: AppCtl, haze: HazeState, modifier: Modifier) {
                 .border(1.dp, Color.White.copy(alpha = .1f), RoundedCornerShape(40.dp)).padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            listOf(Screen.Home to Ic.gridHome, Screen.Workout to Ic.dumbbell, Screen.Walking to Ic.walk, Screen.Progress to Ic.bars).forEach { (s, ic) ->
+            listOf(
+                Triple(Screen.Home, Ic.gridHome, Color(0xFFFFD84F)), Triple(Screen.Workout, Ic.dumbbellBold, ctl.ex.acc),
+                Triple(Screen.Walking, Ic.walkBold, C.AmberLight), Triple(Screen.Progress, Ic.barsBold, Color(0xFF5AB0FF)),
+            ).forEach { (s, ic, col) ->
+                val on = cur == s
+                val bg by animateColorAsState(if (on) col.copy(alpha = .2f) else Color.Transparent, tween(250), label = "dockbg")
+                val fg by animateColorAsState(if (on) col else Color(0xFFB4B6BC), tween(250), label = "dockfg")
                 Box(
-                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(32.dp)).background(if (cur == s) Color.White.copy(alpha = .16f) else Color.Transparent)
+                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(32.dp)).background(bg)
+                        .then(if (on) Modifier.border(1.dp, col.copy(alpha = .35f), RoundedCornerShape(32.dp)) else Modifier)
                         .press({ ctl.go(s) }, .94f),
                     contentAlignment = Alignment.Center,
-                ) { Icon(ic, s.name, Modifier.size(28.dp), tint = Color(0xFFE9E9EC)) }
+                ) { Icon(ic, s.name, Modifier.size(28.dp), tint = fg) }
             }
         }
     }
@@ -183,7 +190,7 @@ private fun FastButton(ctl: AppCtl) {
         Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(bg).press({ ctl.go(Screen.Fasting) }, .9f).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Ic.apple, "Fasting", Modifier.size(24.dp), tint = fg)
+        Icon(Ic.appleBold, "Fasting", Modifier.size(24.dp), tint = fg)
         if (cur > 0) {
             val m = ((now - cur) / 60000).coerceAtLeast(0)
             Text(" ${m / 60}:" + (m % 60).toString().padStart(2, '0'), color = fg, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)

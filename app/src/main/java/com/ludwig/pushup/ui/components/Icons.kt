@@ -31,6 +31,27 @@ object Ic {
         return b.build()
     }
 
+    /** Bold icon: thick stroked lines plus filled shapes. */
+    fun bold(w: Float, strokes: List<String>, fills: List<String>): ImageVector {
+        val b = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        for (p in strokes) b.addPath(
+            pathData = addPathNodes(p), fill = null, stroke = SolidColor(Color.White), strokeLineWidth = w,
+            strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+        )
+        for (p in fills) b.addPath(pathData = addPathNodes(p), fill = SolidColor(Color.White))
+        return b.build()
+    }
+
+    // ---- Bold set (v6.2 refresh) ----
+    val walkBold by lazy {
+        bold(3f, listOf("M12.6 8.5L11 14M12.4 9.2L9 11.2L7.6 14M12.4 9.2L15 12L17.8 12.6M11 14L8.6 17.6L6 20.6M11 14L14 16.8L14.8 21"), listOf(circle(13.6f, 4f, 2.4f)))
+    }
+    val dumbbellBold by lazy {
+        fill(rect(7f, 10.6f, 10f, 2.8f, 1.4f), rect(4.2f, 6f, 3.6f, 12f, 1.6f), rect(16.2f, 6f, 3.6f, 12f, 1.6f), rect(1.5f, 8.8f, 2.4f, 6.4f, 1.2f), rect(20.1f, 8.8f, 2.4f, 6.4f, 1.2f))
+    }
+    val barsBold by lazy { fill(rect(3f, 12f, 4.6f, 9f, 2.3f), rect(9.7f, 7f, 4.6f, 14f, 2.3f), rect(16.4f, 3f, 4.6f, 18f, 2.3f)) }
+    val appleBold by lazy { bold(2f, listOf("M12 7.6V4.6"), listOf(APPLE1, "M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z")) }
+
     private const val APPLE1 = "M12 7.6c-1.4-1.1-3-1.5-4.6-1C4.9 7.4 3.8 10.4 4.4 13.5c.6 3.4 2.9 7.1 5.3 7.1.9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.4 0 4.7-3.7 5.3-7.1.6-3.1-.5-6.1-3-6.9-1.6-.5-3.2-.1-4.6 1z"
     val apple by lazy { line(2f, APPLE1, "M12 7.6V4.6", "M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z") }
     val appleThin by lazy { line(1.8f, APPLE1, "M12 7.6V4.6", "M12 5.2c.6-1.8 2.2-2.8 4-2.6-.3 1.8-1.9 2.9-4 2.6z") }
@@ -41,12 +62,12 @@ object Ic {
     val walk by lazy { line(1.8f, circle(13f, 4f, 2f), "M9 21l2-6 3 3v3M7 13l2-4 4 1 3 3M11 15l-1-4") }
     val walk2 by lazy { line(2f, circle(13f, 4f, 2f), "M9 21l2-6 3 3v3M7 13l2-4 4 1 3 3M11 15l-1-4") }
     val bars by lazy { line(1.8f, "M4 20V10M10 20V4M16 20v-7M22 20H2") }
-    val tabHome by lazy { line(1.9f, "M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z") }
-    val tabHistory by lazy { line(1.9f, rect(3f, 5f, 18f, 16f, 3f), "M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6") }
-    val tabProgress by lazy { line(1.9f, "M5 20V12M10 20V6M15 20v-9M20 20V4") }
+    val tabHome by lazy { line(2.2f, "M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z") }
+    val tabHistory by lazy { line(2.2f, rect(3f, 5f, 18f, 16f, 3f), "M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6") }
+    val tabProgress by lazy { line(2.2f, "M5 20V12M10 20V6M15 20v-9M20 20V4") }
     val gear by lazy {
         line(
-            1.9f, circle(12f, 12f, 3f),
+            2.1f, circle(12f, 12f, 3f),
             "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
         )
     }

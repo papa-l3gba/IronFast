@@ -71,11 +71,17 @@ fun Modifier.press(onClick: () -> Unit, scaleTo: Float = .95f, enabled: Boolean 
     return this.scale(s).clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
 }
 
+/** Modern card fill: a little lighter at the top. */
+val CardFill: Brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = .085f), Color.White.copy(alpha = .04f)))
+
+/** Card edge: bright top edge fading out, like light hitting glass. */
+val CardEdge: Brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = .17f), Color.White.copy(alpha = .04f)))
+
 /** Frosted see-through card (.cal). */
 @Composable
 fun Glass(modifier: Modifier = Modifier, radius: Dp = 24.dp, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(radius)).background(C.Glass).border(1.dp, C.GlassLine, RoundedCornerShape(radius)).padding(padding),
+        modifier.clip(RoundedCornerShape(radius)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(radius)).padding(padding),
         content = content,
     )
 }
@@ -161,8 +167,9 @@ fun Tiles(items: List<Pair<String, String>>, hot: Color, modifier: Modifier = Mo
                 row.forEachIndexed { c, (v, l) ->
                     val i = r * 2 + c
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(C.Glass)
-                            .border(1.dp, if (i == 0) hot.copy(alpha = .35f) else C.GlassLine, RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 15.dp),
+                        Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                            .background(if (i == 0) Brush.verticalGradient(listOf(hot.copy(alpha = .16f), Color.White.copy(alpha = .04f))) else CardFill)
+                            .border(1.dp, if (i == 0) SolidColor(hot.copy(alpha = .4f)) else CardEdge, RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 15.dp),
                     ) {
                         CountUp(v, i, TextStyle(color = if (i == 0) hot else C.Txt, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp))
                         Text(l.uppercase(), color = C.Dim, fontSize = 11.sp, letterSpacing = 1.7.sp, maxLines = 1)

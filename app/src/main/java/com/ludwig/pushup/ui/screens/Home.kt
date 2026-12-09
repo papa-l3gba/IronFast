@@ -53,6 +53,8 @@ import com.ludwig.pushup.data.oneArm
 import com.ludwig.pushup.data.repsFor
 import com.ludwig.pushup.logic.Stats
 import com.ludwig.pushup.logic.stepsOn
+import com.ludwig.pushup.ui.components.CardEdge
+import com.ludwig.pushup.ui.components.CardFill
 import com.ludwig.pushup.ui.components.ExerciseArt
 import com.ludwig.pushup.ui.components.Ic
 import com.ludwig.pushup.ui.components.artFor
@@ -70,13 +72,12 @@ fun AppCtl.settingsLine(): String {
     return if (e.isPush) "Level ${s.level} · ${s.sets} × $r" else "${s.sets} × $r" + (if (s.oneArm(e)) " per arm" else "") + (if (e.weighted) " · " + Fmt.kg(s.kg) + " lbs" else "")
 }
 
-private val tileBg = Color.White.copy(alpha = .055f)
 
 /** A home tile (.ht): rounded glass box with a title; tapping opens its section. */
 @Composable
 private fun Tile(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, dot: Color? = null, content: @Composable () -> Unit) {
     Box(
-        modifier.clip(RoundedCornerShape(24.dp)).background(tileBg).border(1.dp, C.GlassLine, RoundedCornerShape(24.dp)).press(onClick, .98f)
+        modifier.clip(RoundedCornerShape(24.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(24.dp)).press(onClick, .98f)
             .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 16.dp),
     ) {
         Column {
@@ -116,7 +117,9 @@ fun HomeScreen(ctl: AppCtl) {
             else -> { t = e.name; sub = ctl.settingsLine() }
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(tileBg).border(1.dp, Color.White.copy(alpha = .1f), RoundedCornerShape(30.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
+                .background(Brush.linearGradient(listOf(e.acc.copy(alpha = .30f), e.dark.copy(alpha = .12f), Color.White.copy(alpha = .03f)), Offset.Zero, Offset(900f, 900f)))
+                .border(1.dp, Brush.verticalGradient(listOf(e.acc.copy(alpha = .55f), Color.White.copy(alpha = .05f))), RoundedCornerShape(30.dp))
                 .press({ ctl.go(Screen.Workout) }, .98f).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 20.dp),
         ) {
             Text("TODAY'S WORKOUT", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 26.sp)
@@ -132,7 +135,13 @@ fun HomeScreen(ctl: AppCtl) {
                         .background(Brush.linearGradient(listOf(e.acc, e.dark)))
                         .background(Brush.radialGradient(listOf(Color.White.copy(alpha = .35f), Color.Transparent), Offset(90f, 60f), 260f)),
                     contentAlignment = Alignment.Center,
-                ) { ExerciseArt(art, e.dark, Modifier.size(92.dp)) }
+                ) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        drawCircle(Color.White.copy(alpha = .10f), size.minDimension * .62f, Offset(size.width * .95f, size.height * .05f))
+                        drawCircle(Color.White.copy(alpha = .07f), size.minDimension * .34f, Offset(size.width * .05f, size.height * .98f))
+                    }
+                    ExerciseArt(art, e.dark, Modifier.size(92.dp))
+                }
             }
             Row(
                 Modifier.padding(top = 16.dp).height(46.dp).clip(RoundedCornerShape(30.dp)).background(Color.White).press({ ctl.go(Screen.Workout) }, .96f).padding(horizontal = 24.dp),
@@ -145,7 +154,7 @@ fun HomeScreen(ctl: AppCtl) {
         }
 
         // ---- My workouts ----
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(tileBg).border(1.dp, C.GlassLine, RoundedCornerShape(24.dp)).padding(18.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(24.dp)).padding(18.dp)) {
             Text("My workouts", color = Color(0xFFECECEF), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 d.exercises.forEach { x ->

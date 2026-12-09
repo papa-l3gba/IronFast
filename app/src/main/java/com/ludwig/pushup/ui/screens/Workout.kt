@@ -65,6 +65,8 @@ import com.ludwig.pushup.data.Fmt
 import com.ludwig.pushup.data.oneArm
 import com.ludwig.pushup.data.repsFor
 import com.ludwig.pushup.logic.stepsOn
+import com.ludwig.pushup.ui.components.CardEdge
+import com.ludwig.pushup.ui.components.CardFill
 import com.ludwig.pushup.ui.components.Ic
 import com.ludwig.pushup.ui.components.Mini
 import com.ludwig.pushup.ui.components.ProgressRing
@@ -274,7 +276,7 @@ private fun Slot(ctl: AppCtl) {
         if (dbOpt) {
             val one = ctl.data.settingsOf(e).one
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Glass).border(1.dp, C.GlassLine, RoundedCornerShape(20.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(20.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
             ) {
