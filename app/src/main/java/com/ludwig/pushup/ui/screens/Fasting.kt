@@ -126,7 +126,7 @@ fun FastingScreen(ctl: AppCtl) {
     ScreenColumn(topGlow(C.Green, .2f)) {
         PageTitle("FAST", "ING", C.Green)
         // ---- ring ----
-        val el = if (on) now - f.cur else 0L
+        val el = if (on) (now - f.cur).coerceAtLeast(0L) else 0L
         val gms = (f.g * 3_600_000).toLong()
         val done = on && el >= gms
         val frac = if (on) (el.toFloat() / gms).coerceIn(0f, 1f) else 0f

@@ -134,7 +134,8 @@ val FASTING_STAGES = listOf(
     18 to "Ketosis", 24 to "Deep ketosis", 48 to "Long fast",
 )
 
-fun fastingStage(h: Double): String = FASTING_STAGES.last { h >= it.first }.second
+/** Never throws: a fast started a moment "in the future" (clock tick lag) is in the first stage. */
+fun fastingStage(h: Double): String = (FASTING_STAGES.lastOrNull { h >= it.first } ?: FASTING_STAGES.first()).second
 
 /** Days of the fasts: a fast shows on the day it ended; fasts of a day or more also on every day they cover. */
 fun fastsOn(d: AppData, day: String) = run {

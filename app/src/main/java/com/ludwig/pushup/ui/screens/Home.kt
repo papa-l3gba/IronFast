@@ -206,7 +206,7 @@ fun HomeScreen(ctl: AppCtl) {
         // ---- Fasting, daily activity, water, streak ----
         val f = d.fast
         val on = f.cur > 0
-        val h = if (on) (now - f.cur) / 3_600_000.0 else 0.0
+        val h = if (on) (now - f.cur).coerceAtLeast(0L) / 3_600_000.0 else 0.0
         val g = f.g
         val steps = stepsOn(d, tk, ctl.health.live)
         val wn = d.waterToday()
