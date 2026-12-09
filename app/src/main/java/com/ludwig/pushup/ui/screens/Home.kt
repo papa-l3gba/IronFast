@@ -53,7 +53,9 @@ import com.ludwig.pushup.data.oneArm
 import com.ludwig.pushup.data.repsFor
 import com.ludwig.pushup.logic.Stats
 import com.ludwig.pushup.logic.stepsOn
+import com.ludwig.pushup.ui.components.ExerciseArt
 import com.ludwig.pushup.ui.components.Ic
+import com.ludwig.pushup.ui.components.artFor
 import com.ludwig.pushup.ui.components.press
 import com.ludwig.pushup.ui.theme.C
 import kotlin.math.cos
@@ -97,7 +99,7 @@ fun HomeScreen(ctl: AppCtl) {
 
     ScreenColumn(goldGlow, gap = 14.dp) {
         // ---- Today's workout ----
-        val art = if (e.isPush) Ic.pushArt else if (e.weighted) Ic.dumbbell else Ic.bodyArt
+        val art = artFor(e.id, e.weighted)
         var t: String
         var sub = ""
         var btn = "START WORKOUT"
@@ -130,7 +132,7 @@ fun HomeScreen(ctl: AppCtl) {
                         .background(Brush.linearGradient(listOf(e.acc, e.dark)))
                         .background(Brush.radialGradient(listOf(Color.White.copy(alpha = .35f), Color.Transparent), Offset(90f, 60f), 260f)),
                     contentAlignment = Alignment.Center,
-                ) { Icon(art, null, Modifier.size(64.dp), tint = Color.White) }
+                ) { ExerciseArt(art, e.dark, Modifier.size(92.dp)) }
             }
             Row(
                 Modifier.padding(top = 16.dp).height(46.dp).clip(RoundedCornerShape(30.dp)).background(Color.White).press({ ctl.go(Screen.Workout) }, .96f).padding(horizontal = 24.dp),
