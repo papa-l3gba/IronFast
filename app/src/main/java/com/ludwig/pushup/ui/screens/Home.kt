@@ -164,7 +164,7 @@ fun HomeScreen(ctl: AppCtl) {
                             .border(1.dp, if (on) x.acc else Color.White.copy(alpha = .08f), RoundedCornerShape(22.dp))
                             .press({
                                 if (ctl.engine.running && x.id != d.current) ctl.toast("Finish your workout first")
-                                else { ctl.setEx(x.id); ctl.go(Screen.Workout) }
+                                else ctl.setEx(x.id)
                             }).padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
